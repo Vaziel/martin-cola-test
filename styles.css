@@ -1706,9 +1706,20 @@ p.long { color: var(--ink-2); }
   font-size: 15px;
   font-weight: 600;
   letter-spacing: .02em;
-  transition: background-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
 }
-.order-catalog:hover { background: #f4f0e8; transform: translateY(-1px); }
+.order-catalog:hover {
+  border-color: var(--bordeaux);
+  background: var(--bordeaux);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(186, 12, 47, .32);
+}
 .order-catalog:active { transform: translateY(0); }
 .order-catalog:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .order-delivery {
