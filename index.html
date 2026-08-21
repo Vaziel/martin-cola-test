@@ -27,15 +27,14 @@
 <meta name="twitter:image" content="https://cola.martin-msk.ru/images/og-image.jpg">
 
 <!-- Favicon -->
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300..800&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Шрифты локальные: Google Fonts отдавал бы IP посетителя за границу (ст. 12 152-ФЗ). Снято 21.08.2026. -->
+<link rel="stylesheet" href="fonts.css">
 
 <link rel="stylesheet" href="styles.css">
-<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.2.0/model-viewer.min.js"></script>
+<script type="module" src="vendor/model-viewer-4.2.0.min.js"></script>
 </head>
 <body>
 
@@ -1191,7 +1190,7 @@
 
     <div class="footer__legal">
       <div>© 2026 · MARTIN-MSK · официальный дистрибьютор</div>
-      <div class="center"><a href="/privacy.html" class="footer__policy">Политика конфиденциальности</a></div>
+      <div class="center"><a href="/politika/" class="footer__policy">Политика обработки персональных данных</a></div>
       <div class="right footer__credit">Разработано <a href="https://pellucid.studio" target="_blank" rel="noopener" class="footer__credit-link">Pellucid Studio</a></div>
     </div>
   </div>
@@ -1199,8 +1198,8 @@
 
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+<script src="vendor/gsap-3.13.0.min.js"></script>
+<script src="vendor/ScrollTrigger-3.13.0.min.js"></script>
 <script src="app.js"></script>
 
 <!-- Structured data: Organization + LocalBusiness + Products -->

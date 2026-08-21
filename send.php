@@ -36,12 +36,13 @@ function respond(bool $ok, string $message, int $http = 200): void {
         echo json_encode(['ok' => $ok, 'message' => $message], JSON_UNESCAPED_UNICODE);
     } else {
         if ($ok) {
-            header('Location: /?sent=1');
+            // Относительный путь: сайт переезжает в martinmsk.ru/cola/, «/» вёл бы на B2B-главную.
+            header('Location: ./?sent=1');
         } else {
             header('Content-Type: text/html; charset=utf-8');
             echo '<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif;padding:40px;background:#1A1410;color:#F4F0E8"><h1>' .
                  htmlspecialchars($message) .
-                 '</h1><p><a href="/" style="color:#BA0C2F">← Вернуться на сайт</a></p>';
+                 '</h1><p><a href="./" style="color:#BA0C2F">← Вернуться на сайт</a></p>';
         }
     }
     exit;
