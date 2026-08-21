@@ -34,7 +34,11 @@
 <link rel="stylesheet" href="fonts.css">
 
 <link rel="stylesheet" href="styles.css">
-<script type="module" src="vendor/model-viewer-4.2.0.min.js"></script>
+<script>
+  self.ModelViewerElement = self.ModelViewerElement || {};
+  self.ModelViewerElement.dracoDecoderLocation = 'vendor/draco/';
+</script>
+<script type="module" src="vendor/model-viewer-4.3.1.min.js"></script>
 </head>
 <body>
 
@@ -81,8 +85,8 @@
     <div class="floor"></div>
     <div class="bottle">
       <model-viewer
-        src="assets/cola.glb"
-        poster="images/bottles/glass-033.png"
+        src="assets/cola.optimized.glb"
+        poster="images/bottles/cola-3d-poster.png"
         alt="Бутылка «Кола от Мартина классическая» 0,33 л — крафтовая кола на артезианской воде, перетащите для поворота"
         aria-label="3D-модель бутылки Кола от Мартина — перетащите для поворота"
         camera-controls
@@ -100,7 +104,7 @@
         field-of-view="26deg"
         loading="eager"
       >
-        <img slot="poster" src="images/bottles/glass-033.png" alt="Кола от Мартина классическая — крафтовая кола на артезианской воде, стеклянная бутылка 0,33 л">
+        <img slot="poster" src="images/bottles/cola-3d-poster.png" alt="Кола от Мартина классическая — крафтовая кола на артезианской воде, стеклянная бутылка 0,33 л">
       </model-viewer>
     </div>
     <div class="grain"></div>
