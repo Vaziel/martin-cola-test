@@ -1,6 +1,6 @@
 <?php
 /**
- * send.php — обработчик заявок с форм cola.martin-msk.ru
+ * send.php — обработчик заявок раздела martinmsk.ru/cola/
  * Отправляет email на profopt2013@mail.ru через mail() cPanel.
  *
  * Защита от спама:
@@ -14,14 +14,13 @@
 
 declare(strict_types=1);
 
-// CORS — разрешаем только cola.martin-msk.ru
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 
 $RECIPIENT = 'profopt2013@mail.ru';
-$SUBJECT_PREFIX = '[cola.martin-msk.ru]';
-$FROM_NAME = 'cola.martin-msk.ru';
-$FROM_EMAIL = 'noreply@cola.martin-msk.ru';
+$SUBJECT_PREFIX = '[martinmsk.ru/cola]';
+$FROM_NAME = 'MARTIN-MSK · Кола';
+$FROM_EMAIL = 'noreply@martinmsk.ru';
 
 $is_ajax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) &&
            strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
@@ -34,7 +33,7 @@ function respond(bool $ok, string $message, int $http = 200): void {
         echo json_encode(['ok' => $ok, 'message' => $message], JSON_UNESCAPED_UNICODE);
     } else {
         if ($ok) {
-            // Относительный путь возвращает на самостоятельный промо-сайт.
+            // Относительный путь возвращает в раздел /cola/, а не в корень B2B-сайта.
             header('Location: ./?sent=1');
         } else {
             header('Content-Type: text/html; charset=utf-8');
@@ -88,7 +87,7 @@ if ($fields['company']) {
 }
 
 $body_lines = [
-    'Новая заявка с сайта cola.martin-msk.ru',
+    'Новая заявка из раздела martinmsk.ru/cola/',
     str_repeat('=', 50),
     '',
     'Источник: ' . $fields['form_source'],
@@ -121,7 +120,7 @@ $reply_to = filter_var($fields['contact'], FILTER_VALIDATE_EMAIL)
 $headers = [
     'From: ' . mb_encode_mimeheader($FROM_NAME, 'UTF-8') . ' <' . $FROM_EMAIL . '>',
     'Reply-To: ' . $reply_to,
-    'X-Mailer: cola-martin-msk-form/1.0',
+    'X-Mailer: martinmsk-cola-form/1.0',
     'Content-Type: text/plain; charset=UTF-8',
     'MIME-Version: 1.0',
 ];
