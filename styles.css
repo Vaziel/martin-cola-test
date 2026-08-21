@@ -388,11 +388,15 @@ p.long { color: var(--ink-2); }
 
 @media (max-width: 800px) {
   .nav { display: none; }
-  .header { grid-template-columns: 1fr auto; }
+  .header { display: flex; justify-content: flex-end; }
+  .brand { display: none; }
   .brand-sub { display: none; }
   .header-catalog { display: none; }
   .header-actions { gap: 0; }
-  .pill { padding-inline: 17px; font-size: 10px; }
+  .pill {
+    padding-inline: 17px; font-size: 10px;
+    background: var(--bordeaux); color: var(--paper); border-color: var(--bordeaux);
+  }
 }
 
 @media (min-width: 801px) and (max-width: 1180px) {

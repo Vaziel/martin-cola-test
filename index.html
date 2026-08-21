@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  if (location.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+    location.replace(`https://${location.host}${location.pathname}${location.search}${location.hash}`);
+  }
+</script>
 <title>Кола от Мартина — оптовые поставки в Москве и области · MARTIN-MSK</title>
 <meta name="description" content="MARTIN-MSK — официальный дистрибьютор «Колы от Мартина». Крафтовая кола на артезианской воде. Оптовые поставки, самовывоз и доставка по Москве и МО.">
 
@@ -1143,7 +1148,7 @@
           <li><a href="#formats">Форматы</a></li>
           <li><a href="#process">Производство</a></li>
           <li><a href="#partners">Собрать заказ</a></li>
-          <li><a href="/catalog/semechki/">Весь каталог MARTIN-MSK&nbsp;↗</a></li>
+          <li><a href="/catalog/semechki/">Весь каталог</a></li>
           <li><a href="#contact">Контакты</a></li>
         </ul>
       </div>
