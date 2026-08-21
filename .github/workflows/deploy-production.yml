@@ -1,0 +1,61 @@
+name: Deploy production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: martinmsk-cola-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare production files
+        run: |
+          mkdir -p deploy/assets
+          cp index.html styles.css fonts.css app.js send.php robots.txt sitemap.xml llms.txt favicon.ico apple-touch-icon.png deploy/
+          cp -R fonts images vendor deploy/
+          cp assets/cola.optimized.glb deploy/assets/
+
+      - name: Install FTPS client
+        run: sudo apt-get update && sudo apt-get install --yes lftp
+
+      - name: Deploy cola section
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          test -n "$FTP_SERVER"
+          test -n "$FTP_USERNAME"
+          test -n "$FTP_PASSWORD"
+
+          lftp <<EOF
+          set cmd:fail-exit yes
+          set net:max-retries 2
+          set net:timeout 20
+          set ftp:ssl-auth TLS
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          set ssl:ca-file "$GITHUB_WORKSPACE/.github/ftp-ca.pem"
+          set ssl:check-hostname no
+          set ssl:verify-certificate yes
+          open -u "$FTP_USERNAME","$FTP_PASSWORD" -p 21 "$FTP_SERVER"
+          mirror --reverse --delete --verbose --parallel=4 deploy/ /www/martinmsk.ru/cola/
+          bye
+          EOF
+
+      - name: Verify production
+        run: curl --fail --silent --show-error --retry 3 https://martinmsk.ru/cola/ > /dev/null
