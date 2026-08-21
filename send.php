@@ -5,9 +5,7 @@
  *
  * Защита от спама:
  *   1. Honeypot-поле `website` — реальный пользователь не заполняет
- *   2. Минимальное время на форме (3 сек) — антибот
- *   3. Проверка обязательных полей и согласия
- *   4. Rate-limit по IP через файл сессии (1 заявка / 30 сек)
+ *   2. Проверка обязательных полей и ограничение длины значений
  *
  * Ответ:
  *   AJAX (X-Requested-With) → JSON {ok, message}
@@ -36,7 +34,7 @@ function respond(bool $ok, string $message, int $http = 200): void {
         echo json_encode(['ok' => $ok, 'message' => $message], JSON_UNESCAPED_UNICODE);
     } else {
         if ($ok) {
-            // Относительный путь: сайт переезжает в martinmsk.ru/cola/, «/» вёл бы на B2B-главную.
+            // Относительный путь возвращает на самостоятельный промо-сайт.
             header('Location: ./?sent=1');
         } else {
             header('Content-Type: text/html; charset=utf-8');
@@ -59,20 +57,7 @@ if (!empty($_POST['website'] ?? '')) {
     respond(true, 'Заявка получена');
 }
 
-// 3. Rate-limit по IP (1 заявка / 30 сек)
-$ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-$rate_file = sys_get_temp_dir() . '/cola-rate-' . md5($ip) . '.txt';
-if (file_exists($rate_file) && (time() - filemtime($rate_file)) < 30) {
-    respond(false, 'Слишком часто. Попробуйте через минуту.', 429);
-}
-@touch($rate_file);
-
-// 4. Согласие
-if (($_POST['consent'] ?? '') !== 'yes') {
-    respond(false, 'Требуется согласие на обработку персональных данных.', 400);
-}
-
-// 5. Контактные данные обязательны
+// 3. Контактные данные обязательны
 $contact = trim((string)($_POST['contact'] ?? ''));
 if ($contact === '' || mb_strlen($contact) > 200) {
     respond(false, 'Укажите телефон или email для связи.', 400);
@@ -91,13 +76,10 @@ $fields = [
     'name'        => $clean((string)($_POST['name'] ?? ''), 200),
     'company'     => $clean((string)($_POST['company'] ?? ''), 200),
     'contact'     => $clean($contact, 200),
-    'city'        => $clean((string)($_POST['city'] ?? ''), 200),
-    'volume'      => $clean((string)($_POST['volume'] ?? ''), 200),
-    'interest'    => $clean((string)($_POST['interest'] ?? ''), 200),
     'message'     => $clean((string)($_POST['message'] ?? ''), 3000),
 ];
 
-// 6. Сборка письма
+// 4. Сборка письма
 $subject = $SUBJECT_PREFIX . ' Заявка: ' . $fields['form_source'];
 if ($fields['company']) {
     $subject .= ' — ' . $fields['company'];
@@ -117,9 +99,6 @@ $labels = [
     'name'     => 'Имя',
     'company'  => 'Компания',
     'contact'  => 'Контакт',
-    'city'     => 'Город',
-    'volume'   => 'Объём',
-    'interest' => 'Интересует',
     'message'  => 'Сообщение',
 ];
 foreach ($labels as $key => $label) {
@@ -130,14 +109,11 @@ foreach ($labels as $key => $label) {
 
 $body_lines[] = '';
 $body_lines[] = str_repeat('-', 50);
-$body_lines[] = 'IP: ' . $ip;
-$body_lines[] = 'UA: ' . substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 200);
 $body_lines[] = 'Время: ' . date('Y-m-d H:i:s');
-$body_lines[] = 'Согласие на обработку ПД: получено';
 
 $body = implode("\r\n", $body_lines);
 
-// 7. Заголовки
+// 5. Заголовки
 $reply_to = filter_var($fields['contact'], FILTER_VALIDATE_EMAIL)
     ? $fields['contact']
     : $FROM_EMAIL;
@@ -152,7 +128,7 @@ $headers = [
 
 $subject_encoded = '=?UTF-8?B?' . base64_encode($subject) . '?=';
 
-// 8. Отправка
+// 6. Отправка
 $sent = @mail($RECIPIENT, $subject_encoded, $body, implode("\r\n", $headers));
 
 if (!$sent) {

@@ -69,11 +69,6 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = form.querySelector('.btn');
-      const consent = form.querySelector('input[name="consent"]');
-      if (consent && !consent.checked) {
-        consent.focus();
-        return;
-      }
 
       // Удалим предыдущие сообщения
       form.querySelectorAll('.form-success, .form-error').forEach(el => el.remove());
