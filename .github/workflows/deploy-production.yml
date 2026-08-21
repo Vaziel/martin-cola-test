@@ -20,7 +20,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Prepare production files
         run: |
@@ -29,33 +29,25 @@ jobs:
           cp -R fonts images vendor deploy/
           cp assets/cola.optimized.glb deploy/assets/
 
-      - name: Install FTPS client
-        run: sudo apt-get update && sudo apt-get install --yes lftp
-
-      - name: Deploy cola section
-        env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      - name: Trust hosting FTPS certificate
         run: |
-          test -n "$FTP_SERVER"
-          test -n "$FTP_USERNAME"
-          test -n "$FTP_PASSWORD"
+          sudo cp .github/ftp-ca.pem /usr/local/share/ca-certificates/hostiman-ftps.crt
+          sudo update-ca-certificates
+          echo '81.90.180.151 ruvip66.hostiman.ru' | sudo tee -a /etc/hosts > /dev/null
 
-          lftp <<EOF
-          set cmd:fail-exit yes
-          set net:max-retries 2
-          set net:timeout 20
-          set ftp:ssl-auth TLS
-          set ftp:ssl-force yes
-          set ftp:ssl-protect-data yes
-          set ssl:ca-file "$GITHUB_WORKSPACE/.github/ftp-ca.pem"
-          set ssl:check-hostname no
-          set ssl:verify-certificate yes
-          open -u "$FTP_USERNAME","$FTP_PASSWORD" -p 21 "$FTP_SERVER"
-          mirror --reverse --delete --verbose --parallel=4 deploy/ /www/martinmsk.ru/cola/
-          bye
-          EOF
+      - name: Deploy changed files
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          security: strict
+          local-dir: ./deploy/
+          server-dir: www/martinmsk.ru/cola/
+          state-name: .cola-deploy-state.json
+          log-level: minimal
 
       - name: Verify production
         run: |
