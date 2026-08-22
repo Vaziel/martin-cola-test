@@ -1110,10 +1110,13 @@
           <label for="c-msg">Комментарий</label>
           <textarea id="c-msg" name="message" rows="3" placeholder="Объём, форматы или вопрос"></textarea>
         </div>
-        <p class="field wide form__privacy">
-          Отправляя заявку, вы подтверждаете, что ознакомлены
-          <span>с <a href="/politika/" target="_blank" rel="noopener">Политикой обработки персональных данных</a>.</span>
-        </p>
+        <label class="field wide form__consent" for="c-consent">
+          <input id="c-consent" name="consent" type="checkbox" value="yes" required>
+          <span>
+            Я даю <a href="/soglasie/" target="_blank" rel="noopener">согласие на обработку персональных данных</a>
+            и ознакомлен(а) с <a href="/politika/" target="_blank" rel="noopener">Политикой обработки персональных данных</a>.
+          </span>
+        </label>
         <div class="form__submit">
           <button class="btn" type="submit">Оставить заявку <span class="arr" aria-hidden="true"></span></button>
         </div>
@@ -1197,7 +1200,10 @@
 
     <div class="footer__legal">
       <div>© 2026 · MARTIN-MSK · официальный дистрибьютор</div>
-      <div class="center"><a href="/politika/" class="footer__policy">Политика обработки персональных данных</a></div>
+      <div class="center footer__documents">
+        <a href="/politika/" class="footer__policy">Политика обработки персональных данных</a>
+        <a href="/soglasie/" class="footer__policy">Согласие на обработку персональных данных</a>
+      </div>
       <div class="right footer__credit">Разработано <a href="https://pellucid.studio" target="_blank" rel="noopener" class="footer__credit-link">Pellucid Studio</a></div>
     </div>
   </div>

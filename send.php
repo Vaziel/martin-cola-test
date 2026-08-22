@@ -57,6 +57,11 @@ if (!empty($_POST['website'] ?? '')) {
 }
 
 // 3. Контактные данные обязательны
+$consent = (string)($_POST['consent'] ?? '');
+if ($consent !== 'yes') {
+    respond(false, 'Подтвердите согласие на обработку персональных данных.', 400);
+}
+
 $contact = trim((string)($_POST['contact'] ?? ''));
 if ($contact === '' || mb_strlen($contact) > 200) {
     respond(false, 'Укажите телефон или email для связи.', 400);
@@ -91,6 +96,7 @@ $body_lines = [
     str_repeat('=', 50),
     '',
     'Источник: ' . $fields['form_source'],
+    'Согласие на обработку персональных данных: предоставлено',
     '',
 ];
 
