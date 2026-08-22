@@ -539,7 +539,13 @@ p.long { color: var(--ink-2); }
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  pointer-events: none;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.hero__medal:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 8px;
 }
 .hero__medal img {
   width: 100%;
