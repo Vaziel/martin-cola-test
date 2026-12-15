@@ -44,6 +44,8 @@
   self.ModelViewerElement.dracoDecoderLocation = 'vendor/draco/';
 </script>
 <script type="module" src="vendor/model-viewer-4.3.1.min.js"></script>
+  <link rel="stylesheet" href="/martin-analytics.css" />
+  <script defer src="/martin-analytics.js"></script>
 </head>
 <body>
 
@@ -1097,27 +1099,27 @@
         </div>
       </div>
 
-      <form class="form contact__form reveal" action="send.php" method="post" data-form="contact">
-        <input type="hidden" name="form_source" value="Контакты">
-        <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true">
+      <form class="form contact__form reveal ym-hide-content" action="send.php" method="post" data-form="contact">
+        <input class="ym-disable-keys" type="hidden" name="form_source" value="Контакты">
+        <input class="ym-disable-keys" type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true">
         <div class="field wide">
           <label for="c-name">Имя</label>
-          <input id="c-name" name="name" type="text" placeholder="Как к вам обращаться" required>
+          <input class="ym-disable-keys" id="c-name" name="name" type="text" placeholder="Как к вам обращаться" required>
         </div>
         <div class="field wide">
           <label for="c-company">Компания</label>
-          <input id="c-company" name="company" type="text" placeholder="ООО / ИП / название">
+          <input class="ym-disable-keys" id="c-company" name="company" type="text" placeholder="ООО / ИП / название">
         </div>
         <div class="field wide">
           <label for="c-contact">Телефон или email</label>
-          <input id="c-contact" name="contact" type="text" placeholder="+7 · телефон или email" required>
+          <input class="ym-disable-keys" id="c-contact" name="contact" type="text" placeholder="+7 · телефон или email" required>
         </div>
         <div class="field wide">
           <label for="c-msg">Комментарий</label>
-          <textarea id="c-msg" name="message" rows="3" placeholder="Объём, форматы или вопрос"></textarea>
+          <textarea class="ym-disable-keys" id="c-msg" name="message" rows="3" placeholder="Объём, форматы или вопрос"></textarea>
         </div>
         <label class="field wide form__consent" for="c-consent">
-          <input id="c-consent" name="consent" type="checkbox" value="yes" required>
+          <input class="ym-disable-keys" id="c-consent" name="consent" type="checkbox" value="yes" required>
           <span>
             Я даю <a href="/soglasie/" target="_blank" rel="noopener">согласие на обработку персональных данных</a>
             и ознакомлен(а) с <a href="/politika/" target="_blank" rel="noopener">Политикой обработки персональных данных</a>.
@@ -1209,6 +1211,7 @@
       <div class="center footer__documents">
         <a href="/politika/" class="footer__policy">Политика обработки персональных данных</a>
         <a href="/soglasie/" class="footer__policy">Согласие на обработку персональных данных</a>
+          <button type="button" class="footer__policy" data-analytics-settings>Настройки аналитики</button>
       </div>
       <div class="right footer__credit">Разработано <a href="https://pellucid.studio" target="_blank" rel="noopener" class="footer__credit-link">Pellucid Studio</a></div>
     </div>
