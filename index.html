@@ -38,7 +38,7 @@
 <!-- Шрифты локальные: Google Fonts отдавал бы IP посетителя за границу (ст. 12 152-ФЗ). Снято 21.08.2026. -->
 <link rel="stylesheet" href="fonts.css">
 
-<link rel="stylesheet" href="styles.css?v=20261222-cutaways">
+<link rel="stylesheet" href="styles.css?v=20261222-glass">
 <script>
   self.ModelViewerElement = self.ModelViewerElement || {};
   self.ModelViewerElement.dracoDecoderLocation = 'vendor/draco/';
@@ -239,9 +239,19 @@
       <div class="well__diagram-wrap">
       <div class="well__diagram">
         <svg class="cutaway" role="img" id="wellDiagram" viewBox="0 0 1122 1402" aria-label="Скважина № 21051. Вода поднимается с глубины 240 метров через глину, известняк, песок и почву внутри стальной трубы.">
-          <image id="plate-well" href="images/cutaways/well.webp" width="1122" height="1402"/>
+          <image id="plate-well" href="images/glass/well.webp" width="1122" height="1402"/>
         </svg>
-        <div class="cutaway-note"><span>Скважина № 21051</span><span>240 м</span></div>
+        <div class="cutaway-labels" aria-hidden="true">
+          <svg viewBox="0 0 1000 625" preserveAspectRatio="none">
+            <path d="M340 150H448"/><circle cx="448" cy="150" r="4"/>
+            <path d="M656 56H706"/><circle cx="656" cy="56" r="4"/>
+            <path d="M500 583V559"/><circle cx="500" cy="559" r="4"/>
+          </svg>
+          <span style="left:25%;top:24%">Скважина</span>
+          <span style="left:78%;top:9%">Устье</span>
+          <span style="left:50%;top:96%">Водоносный горизонт</span>
+        </div>
+        <div class="cutaway-note"><span>Скважина № 21051</span><span>Забор · 240 м</span></div>
         <span class="process__meter" aria-hidden="true"></span>
       </div>
       </div><!-- /.well__diagram-wrap -->
@@ -331,9 +341,19 @@
         <article class="process__step reveal" data-step="1">
           <div class="process__stage">
           <div class="photo">
-            <svg class="cutaway" role="img" id="proc-svg-1" viewBox="0 0 1448 1086" aria-label="Погружной насос подаёт воду по закрытой трубе в накопительный резервуар.">
-              <image id="plate-pump" href="images/cutaways/pump.webp" width="1448" height="1086"/>
+            <svg class="cutaway" role="img" id="proc-svg-1" viewBox="0 0 1586 992" aria-label="Погружной насос подаёт воду по закрытой трубе в накопительный резервуар.">
+              <image id="plate-pump" href="images/glass/pump.webp" width="1586" height="992"/>
             </svg>
+            <div class="cutaway-labels" aria-hidden="true">
+              <svg viewBox="0 0 1000 625" preserveAspectRatio="none">
+                <path d="M329 381H277"/><circle cx="277" cy="381" r="4"/>
+                <path d="M480 67V83"/><circle cx="480" cy="83" r="4"/>
+                <path d="M760 560V542"/><circle cx="760" cy="542" r="4"/>
+              </svg>
+              <span style="left:38%;top:61%">Насос</span>
+              <span style="left:48%;top:7%">Вода</span>
+              <span style="left:76%;top:93%">Резервуар</span>
+            </div>
             <div class="cutaway-note"><span>Резервуар</span><span>Закрытый контур</span></div>
             <span class="process__meter" aria-hidden="true"></span>
           </div>
@@ -349,10 +369,22 @@
 
         <article class="process__step reveal" data-step="2">
           <div class="process__stage">
-          <div class="photo tall">
-            <svg class="cutaway" role="img" id="proc-svg-2" viewBox="0 0 1122 1402" aria-label="Два картриджа задерживают частицы взвеси, пропуская воду с растворёнными минералами.">
-              <image id="plate-filter" href="images/cutaways/filter.webp" width="1122" height="1402"/>
+          <div class="photo">
+            <svg class="cutaway" role="img" id="proc-svg-2" viewBox="0 0 1585 992" aria-label="Два картриджа задерживают частицы взвеси, пропуская воду с растворёнными минералами.">
+              <image id="plate-filter" href="images/glass/filter.webp" width="1585" height="992"/>
             </svg>
+            <div class="cutaway-labels" aria-hidden="true">
+              <svg viewBox="0 0 1000 625" preserveAspectRatio="none">
+                <path d="M110 207V280"/><circle cx="110" cy="280" r="4"/>
+                <path d="M890 207V280"/><circle cx="890" cy="280" r="4"/>
+                <path d="M370 462V405"/><circle cx="370" cy="405" r="4"/>
+                <path d="M630 462V405"/><circle cx="630" cy="405" r="4"/>
+              </svg>
+              <span style="left:11%;top:30%">Вход</span>
+              <span style="left:89%;top:30%">Выход</span>
+              <span style="left:37%;top:78%">I ступень</span>
+              <span style="left:63%;top:78%">II ступень</span>
+            </div>
             <div class="cutaway-note"><span>Фильтрация</span><span>5 мкм</span></div>
             <span class="process__meter" aria-hidden="true"></span>
           </div>
@@ -368,10 +400,22 @@
 
         <article class="process__step reveal" data-step="3">
           <div class="process__stage">
-          <div class="photo wide">
-            <svg class="cutaway" role="img" id="proc-svg-3" viewBox="0 0 1586 992" aria-label="Сироп и вода соединяются слева. В камеру справа из баллона подаётся углекислый газ. Выход для готового купажа внизу.">
-              <image id="plate-blend" href="images/cutaways/blend.webp" width="1586" height="992"/>
+          <div class="photo">
+            <svg class="cutaway" role="img" id="proc-svg-3" viewBox="0 0 1586 992" aria-label="Сироп и вода соединяются слева. Углекислый газ поступает в сатуратор снизу. Готовый купаж выходит справа.">
+              <image id="plate-blend" href="images/glass/blend.webp" width="1586" height="992"/>
             </svg>
+            <div class="cutaway-labels" aria-hidden="true">
+              <svg viewBox="0 0 1000 625" preserveAspectRatio="none">
+                <path d="M120 144V181"/><circle cx="120" cy="181" r="4"/>
+                <path d="M120 434V390"/><circle cx="120" cy="390" r="4"/>
+                <path d="M614 504H575L534 449"/><circle cx="534" cy="449" r="4"/>
+                <path d="M590 114V192"/><circle cx="590" cy="192" r="4"/>
+              </svg>
+              <span style="left:12%;top:18%">Сироп</span>
+              <span style="left:12%;top:75%">Вода</span>
+              <span style="left:66%;top:81%">CO₂</span>
+              <span style="left:59%;top:14%">Сатуратор</span>
+            </div>
             <div class="cutaway-note"><span>Купаж и CO₂</span><span>+2 °C · 4,2 бар</span></div>
             <span class="process__meter" aria-hidden="true"></span>
           </div>
@@ -388,9 +432,19 @@
         <article class="process__step reveal" data-step="4">
           <div class="process__stage">
           <div class="photo">
-            <svg class="cutaway" role="img" id="proc-svg-4" viewBox="0 0 1448 1086" aria-label="На конвейере слева направо — пустая стеклянная бутылка, розлив через дозатор и укупорка.">
-              <image id="plate-bottling" href="images/cutaways/bottling.webp" width="1448" height="1086"/>
+            <svg class="cutaway" role="img" id="proc-svg-4" viewBox="0 0 1586 992" aria-label="На конвейере слева направо — пустая стеклянная бутылка, розлив через дозатор и укупорка.">
+              <image id="plate-bottling" href="images/glass/bottling.webp" width="1586" height="992"/>
             </svg>
+            <div class="cutaway-labels" aria-hidden="true">
+              <svg viewBox="0 0 1000 625" preserveAspectRatio="none">
+                <path d="M423 138H480"/><circle cx="480" cy="138" r="4"/>
+                <path d="M839 138H792"/><circle cx="792" cy="138" r="4"/>
+                <path d="M500 561V523"/><circle cx="500" cy="523" r="4"/>
+              </svg>
+              <span style="left:34%;top:22%">Дозатор</span>
+              <span style="left:89%;top:22%">Пресс</span>
+              <span style="left:50%;top:94%">Конвейер</span>
+            </div>
             <div class="cutaway-note"><span>Розлив в стекло</span><span>0,33 л</span></div>
             <span class="process__meter" aria-hidden="true"></span>
           </div>
@@ -809,7 +863,7 @@
 
 <script src="vendor/gsap-3.13.0.min.js"></script>
 <script src="vendor/ScrollTrigger-3.13.0.min.js"></script>
-<script src="app.js?v=20261222-cutaways"></script>
+<script src="app.js?v=20261222-glass"></script>
 
 <!-- Structured data: Organization + LocalBusiness + Products -->
 <script type="application/ld+json">

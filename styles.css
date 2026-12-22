@@ -995,14 +995,36 @@ p.long { color: var(--ink-2); }
   object-fit: cover;
 }
 
-/* Снимок аппарата и анимированные слои используют общие координаты. */
+/* Выноски остаются в координатах схемы, размер текста не зависит от масштаба SVG. */
+.cutaway-labels {
+  position: absolute;
+  inset: 0 0 36px;
+  pointer-events: none;
+  color: #e0d7cc;
+  text-transform: uppercase;
+  font: 11px/1.1 var(--mono);
+  letter-spacing: .09em;
+}
+.cutaway-labels svg { display: block; width: 100%; height: 100%; }
+.cutaway-labels path { fill: none; stroke: #a89c889c; vector-effect: non-scaling-stroke; }
+.cutaway-labels circle { fill: var(--bordeaux); }
+.well__diagram .cutaway-labels circle { transform-box: fill-box; transform-origin: center; transform: scaleY(.5); }
+.cutaway-labels span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+@media (max-width: 550px) {
+  .cutaway-labels { font-size: 10px; letter-spacing: .035em; }
+}
+
 .cutaway {
   display: block;
   position: absolute;
   inset: 0 0 auto;
   width: 100%;
   height: calc(100% - 36px);
-  background: #140e09;
+  mix-blend-mode: lighten;
 }
 .cutaway-note {
   position: absolute;
@@ -1011,15 +1033,13 @@ p.long { color: var(--ink-2); }
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  padding: 0 clamp(8px, 1vw, 16px);
   height: 36px;
-  background: #17110e;
   color: #f4ece0;
   font: 11px/1.25 var(--mono);
   letter-spacing: .045em;
   text-transform: uppercase;
 }
-.cutaway-note span + span { color: #eac8a1; text-align: right; }
+.cutaway-note span + span { color: #d7ccbc; text-align: right; }
 
 /* =========================================================================
    3. ИСТОЧНИК / THE WELL
@@ -1042,7 +1062,9 @@ p.long { color: var(--ink-2); }
   width: min(calc(100% - 2px), 62svh, 600px);
   aspect-ratio: 4 / 5;
   justify-self: center;
-  border: 1px solid #48352b;
+  background: var(--paper);
+  isolation: isolate;
+  border: 1px solid transparent;
   padding-bottom: 36px;
   overflow: hidden;
 }
@@ -1228,27 +1250,23 @@ p.long { color: var(--ink-2); }
 .process__step .photo {
   box-sizing: content-box;
   padding-bottom: 36px;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   width: calc(100% - 2px);
-  border: 1px solid #48352b;
+  background: var(--paper-alt);
+  isolation: isolate;
+  border: 1px solid transparent;
   justify-self: center;
 }
-.process__step .photo.tall { aspect-ratio: 4 / 5; max-width: 78%; }
-.process__step .photo.wide { aspect-ratio: 16 / 10; }
-.process--moving .photo { max-width: 94svh; }
-.process--moving .photo.tall { max-width: min(78%, 55svh); }
-.process--moving .photo.wide { max-width: 112svh; }
+.process--moving .photo { max-width: 112svh; }
 .process__meter {
   display: none;
   position: absolute;
   inset: auto 0 0;
-  height: 2px;
-  background: linear-gradient(90deg, #aa0d2d, #ff2344 86%, #ffe1ae);
+  height: 1px;
+  background: linear-gradient(90deg, var(--bordeaux) 98%, var(--ink));
   transform-origin: left;
 }
 .well--animated .process__meter, .process--moving .process__meter { display: block; }
-.process__step:nth-child(2) { padding-left: clamp(0px, 6vw, 80px); }
-.process__step:nth-child(4) { padding-left: clamp(0px, 10vw, 140px); }
 .process__progress-item { position: relative; transition-duration: 180ms; }
 .process__progress-item::after {
   content: "";
@@ -1309,8 +1327,6 @@ p.long { color: var(--ink-2); }
 @media (max-width: 900px) {
   .process__grid { grid-template-columns: 1fr; }
   .process__sticky { position: relative; top: 0; }
-  .process__step:nth-child(2),
-  .process__step:nth-child(4) { padding-left: 0; }
   /* Caption в одну колонку (step-no сверху, h3+p ниже) — иначе h3 жмётся в узкий 1fr */
   .process__caption { grid-template-columns: 1fr; gap: 12px; }
   .process__steps { gap: 80px; }
@@ -1324,8 +1340,6 @@ p.long { color: var(--ink-2); }
     width: 1px;
     background: linear-gradient(transparent, #f51a3f 80%, #ffccac);
   }
-  .process__step .photo.tall { max-width: min(100%, 55svh); }
-  .process--moving .process__step .photo.tall { max-width: min(100%, 49svh); }
   .process__progress { display: none; }
 
 }
