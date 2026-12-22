@@ -38,7 +38,7 @@
 <!-- Шрифты локальные: Google Fonts отдавал бы IP посетителя за границу (ст. 12 152-ФЗ). Снято 21.08.2026. -->
 <link rel="stylesheet" href="fonts.css">
 
-<link rel="stylesheet" href="styles.css?v=20261222-flow">
+<link rel="stylesheet" href="styles.css?v=20261222-cutaways">
 <script>
   self.ModelViewerElement = self.ModelViewerElement || {};
   self.ModelViewerElement.dracoDecoderLocation = 'vendor/draco/';
@@ -238,102 +238,11 @@
 
       <div class="well__diagram-wrap">
       <div class="well__diagram">
-        <svg class="well-diagram-svg" id="wellDiagram" role="img" aria-label="Путь воды с глубины 240 метров до поверхности и розлив колы в бутылку" viewBox="0 -170 400 690" preserveAspectRatio="xMidYMid meet">
-          <defs>
-            <pattern id="soil" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(20)">
-              <line x1="0" y1="0" x2="0" y2="6" stroke="#7a6147" stroke-width=".5" opacity=".55"></line>
-            </pattern>
-            <pattern id="sand" patternUnits="userSpaceOnUse" width="5" height="5">
-              <circle cx="2.5" cy="2.5" r=".5" fill="#b8a880" opacity=".55"></circle>
-            </pattern>
-            <pattern id="lime" patternUnits="userSpaceOnUse" width="14" height="8">
-              <path d="M0 4 Q3.5 1 7 4 T14 4" stroke="#9c8c70" stroke-width=".5" fill="none" opacity=".6"></path>
-            </pattern>
-            <pattern id="aquifer" patternUnits="userSpaceOnUse" width="14" height="6">
-              <path d="M0 3 Q3.5 0 7 3 T14 3" stroke="#BA0C2F" stroke-width=".5" fill="none" opacity=".7"></path>
-            </pattern>
-            <clipPath id="wellRise">
-              <rect id="wellRiseRect" x="166" y="-160" width="74" height="181"></rect>
-            </clipPath>
-            <linearGradient id="wellShade">
-              <stop stop-color="#140e09" stop-opacity=".54"/>
-              <stop offset=".43" stop-color="#140e09" stop-opacity=".05"/>
-              <stop offset="1" stop-color="#140e09" stop-opacity=".82"/>
-            </linearGradient>
-            <linearGradient id="wellStream" gradientUnits="userSpaceOnUse" x1="202" y1="21" x2="203" y2="356">
-              <stop stop-color="#ffedcc"/><stop offset=".13" stop-color="#ff5360"/>
-              <stop offset="1" stop-color="#d60831"/>
-            </linearGradient>
-          </defs>
-
-          <line x1="40" y1="60" x2="380" y2="60" stroke="rgba(244,240,232,.45)" stroke-width="1"></line>
-          <text class="layer-label" x="40" y="52">Поверхность · 0 м</text>
-
-          <image href="images/geo-layers.svg" x="40" y="60" width="340" height="420" preserveAspectRatio="none" opacity="0.55"></image>
-          <rect x="40" y="60" width="340" height="40" fill="#4a3525"></rect>
-          <rect x="40" y="60" width="340" height="40" fill="url(#soil)" opacity="0.7"></rect>
-          <rect x="40" y="60" width="340" height="420" fill="url(#wellShade)"/>
-          <text class="layer-label" x="380" y="84" text-anchor="end">Почва · 0–30 м</text>
-          <text class="layer-label" x="380" y="124" text-anchor="end">Песок · 30–110 м</text>
-          <text class="layer-label" x="380" y="204" text-anchor="end">Известняк · 110–220 м</text>
-          <text class="layer-label" x="380" y="316" text-anchor="end">Глина · 220–235 м</text>
-          <text class="accent-text layer-label" x="380" y="344" text-anchor="end">Водоносный горизонт</text>
-          <text class="layer-label" x="380" y="404" text-anchor="end">Коренные породы</text>
-
-          <path d="M202 356V21" stroke="#23130e" stroke-width="10"/>
-          <path d="M202 356V21" stroke="#ecdccd" opacity=".34" stroke-width="7" stroke-dasharray="1 4"/>
-          <path id="wellFlow" d="M202 356V21" stroke="url(#wellStream)" stroke-width="5" stroke-dasharray="335"/>
-          <line class="pipe" x1="198" y1="60" x2="198" y2="350"></line>
-          <line class="pipe" x1="206" y1="60" x2="206" y2="350"></line>
-          <rect x="195" y="56" width="14" height="6" fill="rgba(244,240,232,.6)"></rect>
-
-          <line class="draw-line" x1="40" y1="356" x2="360" y2="356" stroke="#ff5268" stroke-width="1.5"></line>
-          <circle id="wellPulse" cx="202" cy="356" r="13" fill="none" stroke="#ffaca4" opacity=".7"/>
-          <circle class="accent" cx="202" cy="356" r="3.5"></circle>
-          <text class="accent-text" x="50" y="376" font-family="Onest, sans-serif" font-size="22" font-weight="600">240 м</text>
-          <text class="depth-tick" x="50" y="392" fill="#BA0C2F">Глубина забора</text>
-
-          <g font-family="JetBrains Mono, monospace" font-size="8" fill="rgba(244,240,232,.42)" letter-spacing="1">
-            <line x1="30" y1="60" x2="30" y2="460" stroke="rgba(244,240,232,.32)" stroke-width=".5"></line>
-            <line x1="26" y1="60" x2="30" y2="60" stroke="rgba(244,240,232,.32)" stroke-width=".5"></line><text x="20" y="63" text-anchor="end">0</text>
-            <line x1="26" y1="140" x2="30" y2="140" stroke="rgba(244,240,232,.32)" stroke-width=".5"></line><text x="20" y="143" text-anchor="end">60</text>
-            <line x1="26" y1="220" x2="30" y2="220" stroke="rgba(244,240,232,.32)" stroke-width=".5"></line><text x="20" y="223" text-anchor="end">120</text>
-            <line x1="26" y1="300" x2="30" y2="300" stroke="rgba(244,240,232,.32)" stroke-width=".5"></line><text x="20" y="303" text-anchor="end">180</text>
-            <line x1="26" y1="356" x2="30" y2="356" stroke="#BA0C2F" stroke-width=".8"></line><text x="20" y="359" text-anchor="end" fill="#BA0C2F">240</text>
-            <line x1="26" y1="420" x2="30" y2="420" stroke="rgba(244,240,232,.32)" stroke-width=".5"></line><text x="20" y="423" text-anchor="end">300</text>
-            <text x="20" y="478" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8" fill="rgba(244,240,232,.42)">м</text>
-          </g>
-
-          <text x="40" y="500" font-family="JetBrains Mono, monospace" font-size="7.5" letter-spacing="1" fill="rgba(244,240,232,.42)">РИС. 01 · БЕЛОГЛИНСКОЕ МЕСТОРОЖДЕНИЕ · СКВАЖИНА №21051 · 1 : 1500</text>
-
-          <!-- Путь воды: бутылка (recraft vector) -->
-          <g id="wellBottle">
-            <image href="images/well-bottle.svg" x="174" y="-160" width="57" height="181" opacity=".32"/>
-            <g clip-path="url(#wellRise)">
-              <path fill="#7d1121" d="M194 -152H211L215 -110Q231 -97 228 -63L224 -21Q231 15 217 16H187Q174 15 181 -21L177 -63Q174 -97 190 -110Z"/>
-            </g>
-            <image href="images/well-bottle.svg" x="174" y="-160" width="57" height="181" clip-path="url(#wellRise)"></image>
-            <g clip-path="url(#wellRise)" fill="#ffd4aa">
-              <g id="wellBubbles">
-                <circle cx="193" cy="-23" r="2"/><circle cx="209" cy="-11" r="1.6"/>
-                <circle cx="203" cy="-35" r="1.4"/><circle cx="212" cy="-31" r="2.3"/>
-                <circle cx="197" cy="-5" r="1.3"/>
-              </g>
-            </g>
-            <g id="wellLabel">
-              <text x="203" y="-48" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" font-weight="700" fill="#F4F0E8" letter-spacing="1.5">КОЛА</text>
-            </g>
-          </g>
-
-          <g transform="translate(202 356)">
-            <g id="wellDrop" opacity="0">
-              <path d="M-6 4Q0 15 0 40Q0 15 6 4Z" fill="#ffb69d"/>
-              <circle r="16" fill="#ff5348" opacity=".32"/>
-              <circle r="8" fill="#ed1838" stroke="#ffebcb" stroke-width="1.6"/>
-              <circle cx="-2" cy="-2" r="2.4" fill="#fff4df"/>
-            </g>
-          </g>
+        <svg class="cutaway" role="img" id="wellDiagram" viewBox="0 0 1122 1402" aria-label="Скважина № 21051. Вода поднимается с глубины 240 метров через глину, известняк, песок и почву внутри стальной трубы.">
+          <image id="plate-well" href="images/cutaways/well.webp" width="1122" height="1402"/>
         </svg>
+        <div class="cutaway-note"><span>Скважина № 21051</span><span>240 м</span></div>
+        <span class="process__meter" aria-hidden="true"></span>
       </div>
       </div><!-- /.well__diagram-wrap -->
 
@@ -422,100 +331,10 @@
         <article class="process__step reveal" data-step="1">
           <div class="process__stage">
           <div class="photo">
-            <svg class="proc-svg" role="img" id="proc-svg-1" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-label="Извлечение воды из артезианской скважины">
-              <!-- Геологические слои (цветные) -->
-              <defs>
-                <linearGradient id="geo1-soil" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#4a3525" stop-opacity="0.6"/>
-                  <stop offset="1" stop-color="#3a281a" stop-opacity="0.55"/>
-                </linearGradient>
-                <linearGradient id="geo1-sand" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#8c7548" stop-opacity="0.42"/>
-                  <stop offset="1" stop-color="#6b5a37" stop-opacity="0.4"/>
-                </linearGradient>
-                <linearGradient id="geo1-lime" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#9c8c70" stop-opacity="0.32"/>
-                  <stop offset="1" stop-color="#7a6c54" stop-opacity="0.3"/>
-                </linearGradient>
-                <linearGradient id="geo1-aquifer" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#8C0A24" stop-opacity="0.42"/>
-                  <stop offset="1" stop-color="#5a0617" stop-opacity="0.55"/>
-                </linearGradient>
-              </defs>
-              <rect fill="url(#geo1-soil)" x="0" y="42" width="400" height="58"/>
-              <rect fill="url(#geo1-sand)" x="0" y="100" width="400" height="60"/>
-              <rect fill="url(#geo1-lime)" x="0" y="160" width="400" height="100"/>
-              <rect fill="url(#geo1-aquifer)" x="0" y="260" width="400" height="40"/>
-
-              <!-- Поверхность · 0 м -->
-              <line class="px-stroke-faint" x1="0" y1="42" x2="400" y2="42" stroke-width="1"/>
-              <text class="px-label" x="20" y="34">0 м · поверхность</text>
-
-              <!-- Накопительный резервуар (правый верх) — силуэт цилиндра -->
-              <g transform="translate(266 50)">
-                <rect class="px-stroke-faint" x="0" y="0" width="100" height="68" rx="3" stroke-width="1.2"/>
-                <ellipse class="px-stroke-faint" cx="50" cy="0" rx="50" ry="4.5" stroke-width="1.2"/>
-                <ellipse class="px-stroke-faint" cx="50" cy="68" rx="50" ry="4.5" stroke-width="1.2" fill="none"/>
-                <!-- уровень жидкости (для анимации) -->
-                <defs>
-                  <clipPath id="tank-clip-1"><rect x="0" y="0" width="100" height="68" rx="3"/></clipPath>
-                </defs>
-                <g clip-path="url(#tank-clip-1)">
-                  <rect id="proc1-tank-fill" class="px-fill-bordeaux" x="0" y="14" width="100" height="54" opacity=".78"/>
-                  <path id="proc1-surface" d="M0 14H100" stroke="#ffab86" stroke-width="1.5"/>
-                </g>
-                <text class="px-label" x="0" y="-18">резервуар</text>
-              </g>
-
-              <!-- Подводящая труба от резервуара вниз к устью -->
-              <path stroke="#231613" d="M316 50V42H200" fill="none" stroke-width="6"/>
-
-              <!-- Устье + флянец -->
-              <rect class="px-stroke" x="192" y="38" width="16" height="10" stroke-width="1.2"/>
-
-              <!-- Обсадная труба — две вертикали -->
-              <line id="proc1-pipe-l" class="px-stroke" x1="196" y1="48" x2="196" y2="266" stroke-width="1.4"/>
-              <line id="proc1-pipe-r" class="px-stroke" x1="204" y1="48" x2="204" y2="266" stroke-width="1.4"/>
-
-              <!-- Поток-капли бордо внутри трубы (для анимации) -->
-              <g id="proc1-drops">
-                <circle class="px-fill-bordeaux" cx="200" cy="240" r="2.2" opacity="0"/>
-                <circle class="px-fill-bordeaux" cx="200" cy="200" r="2.2" opacity="0"/>
-                <circle class="px-fill-bordeaux" cx="200" cy="160" r="2.2" opacity="0"/>
-                <circle class="px-fill-bordeaux" cx="200" cy="120" r="2.2" opacity="0"/>
-                <circle class="px-fill-bordeaux" cx="200" cy="80" r="2.2" opacity="0"/>
-              </g>
-
-              <!-- Stroke-dash поток вдоль внутренней оси трубы -->
-              <path id="proc1-flow" class="fluid" d="M200 266V42H316V50"/>
-              <line id="proc1-jet" class="fluid" opacity="0" x1="316" x2="316" y1="50" y2="64"/>
-              <circle id="proc1-front" class="flow-tip" cx="200" cy="266" r="4" opacity="0"/>
-
-              <!-- Пласты геологии (мелкие штрихи) -->
-              <g opacity="0.45">
-                <line class="px-stroke-faint" x1="0" y1="100" x2="190" y2="100" stroke-dasharray="3 5"/>
-                <line class="px-stroke-faint" x1="210" y1="100" x2="400" y2="100" stroke-dasharray="3 5"/>
-                <line class="px-stroke-faint" x1="0" y1="160" x2="190" y2="160" stroke-dasharray="2 6"/>
-                <line class="px-stroke-faint" x1="210" y1="160" x2="400" y2="160" stroke-dasharray="2 6"/>
-                <line class="px-stroke-faint" x1="0" y1="220" x2="190" y2="220" stroke-dasharray="2 7"/>
-                <line class="px-stroke-faint" x1="210" y1="220" x2="400" y2="220" stroke-dasharray="2 7"/>
-              </g>
-              <text class="px-label" x="20" y="158">60 м</text>
-              <text class="px-label" x="20" y="218">180 м</text>
-
-              <!-- Отметка 240 м · насос -->
-              <line class="px-stroke-bordeaux" x1="20" y1="266" x2="380" y2="266" stroke-width="0.8"/>
-              <text class="px-label px-label-accent" x="20" y="262">240 м · водозабор</text>
-
-              <!-- Силуэт погружного насоса -->
-              <g transform="translate(189 254)">
-                <rect class="px-stroke" x="0" y="0" width="22" height="34" rx="2" stroke-width="1.2"/>
-                <line class="px-stroke" x1="6" y1="6" x2="16" y2="6" stroke-width="1"/>
-                <line class="px-stroke" x1="6" y1="12" x2="16" y2="12" stroke-width="1"/>
-                <circle class="px-fill-bordeaux" cx="11" cy="22" r="2.5" opacity="0.85"/>
-              </g>
-              <text class="px-label" x="218" y="280">погружной насос</text>
+            <svg class="cutaway" role="img" id="proc-svg-1" viewBox="0 0 1448 1086" aria-label="Погружной насос подаёт воду по закрытой трубе в накопительный резервуар.">
+              <image id="plate-pump" href="images/cutaways/pump.webp" width="1448" height="1086"/>
             </svg>
+            <div class="cutaway-note"><span>Резервуар</span><span>Закрытый контур</span></div>
             <span class="process__meter" aria-hidden="true"></span>
           </div>
           <div class="process__caption">
@@ -531,83 +350,10 @@
         <article class="process__step reveal" data-step="2">
           <div class="process__stage">
           <div class="photo tall">
-            <svg class="proc-svg" role="img" id="proc-svg-2" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid meet" aria-label="Картриджный фильтр">
-              <defs>
-                <linearGradient id="filter-body" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#2a221a" stop-opacity="0.45"/>
-                  <stop offset="0.5" stop-color="#3a3026" stop-opacity="0.55"/>
-                  <stop offset="1" stop-color="#2a221a" stop-opacity="0.45"/>
-                </linearGradient>
-                <radialGradient id="filter-core-glow" cx="0.5" cy="0.5" r="0.5">
-                  <stop offset="0" stop-color="#BA0C2F" stop-opacity="0.32"/>
-                  <stop offset="1" stop-color="#BA0C2F" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-
-              <!-- Подпись -->
-              <text class="px-label" x="20" y="36">картриджный фильтр · 5 мкм</text>
-
-              <!-- Подсветка вокруг ядра фильтра (бордо glow вдоль вертикальной оси) -->
-              <ellipse cx="200" cy="250" rx="80" ry="180" fill="url(#filter-core-glow)"/>
-
-              <!-- Корпус фильтра — вертикальный цилиндр -->
-              <g transform="translate(140 80)">
-                <!-- Заливка корпуса -->
-                <rect fill="url(#filter-body)" x="0" y="0" width="120" height="340" rx="6"/>
-                <rect class="px-stroke-faint" x="0" y="0" width="120" height="340" rx="6" stroke-width="1.2" fill="none"/>
-                <ellipse class="px-stroke-faint" cx="60" cy="0" rx="60" ry="8" stroke-width="1.2"/>
-                <ellipse class="px-stroke-faint" cx="60" cy="340" rx="60" ry="8" stroke-width="1.2" fill="none"/>
-                <!-- Внутренний картридж — гофрированный (зигзаг) -->
-                <path id="proc2-pleats" class="px-stroke-faint" d="M 30 30
-                  L 50 40 L 30 50 L 50 60 L 30 70 L 50 80 L 30 90 L 50 100 L 30 110 L 50 120 L 30 130
-                  L 50 140 L 30 150 L 50 160 L 30 170 L 50 180 L 30 190 L 50 200 L 30 210 L 50 220 L 30 230
-                  L 50 240 L 30 250 L 50 260 L 30 270 L 50 280 L 30 290 L 50 300 L 30 310"
-                  stroke-width="0.8"/>
-                <path class="px-stroke-faint" d="M 90 30
-                  L 70 40 L 90 50 L 70 60 L 90 70 L 70 80 L 90 90 L 70 100 L 90 110 L 70 120 L 90 130
-                  L 70 140 L 90 150 L 70 160 L 90 170 L 70 180 L 90 190 L 70 200 L 90 210 L 70 220 L 90 230
-                  L 70 240 L 90 250 L 70 260 L 90 270 L 70 280 L 90 290 L 70 300 L 90 310"
-                  stroke-width="0.8"/>
-                <!-- Центральная ось (выход) -->
-                <line class="px-stroke" x1="60" y1="30" x2="60" y2="310" stroke-width="1.4"/>
-              </g>
-
-              <!-- Вход слева (вода-сырец с примесями) -->
-              <line class="px-stroke" x1="0" y1="140" x2="140" y2="140" stroke-width="1.6"/>
-              <text class="px-label" x="14" y="132">вход</text>
-
-              <!-- Выход справа (чистая вода) -->
-              <line class="px-stroke-faint" x1="260" y1="240" x2="400" y2="240" stroke-width="1.6"/>
-              <text class="px-label px-label-accent" x="316" y="232">выход</text>
-
-              <!-- Точки-взвеси (для анимации входа) -->
-              <path stroke="#211612" fill="none" stroke-width="9" d="M200 140V240H260"/>
-              <path id="proc2-core" class="fluid" d="M140 140H200V240H260"/>
-
-              <circle id="proc2-front" class="flow-tip" cx="260" cy="240" r="4" opacity="0"/>
-              <g id="proc2-particles">
-                <circle class="px-fill-paper-mid" cx="174" cy="134" r="2.2" opacity=".94"/>
-                <circle class="px-fill-paper-mid" cx="180" cy="144" r="1.6" opacity=".94"/>
-                <circle class="px-fill-paper-mid" cx="178" cy="156" r="2.8" opacity=".94"/>
-                <circle class="px-fill-paper-mid" cx="175" cy="174" r="1.4" opacity=".94"/>
-                <circle class="px-fill-paper-mid" cx="167" cy="190" r="2.4" opacity=".94"/>
-                <circle class="px-fill-paper-mid" cx="173" cy="213" r="1.8" opacity=".94"/>
-              </g>
-
-              <!-- Поток-дашоффсет на выходе (бордо, чистая вода) -->
-              <line id="proc2-flow-out" class="px-stroke-bordeaux" x1="260" y1="240" x2="400" y2="240"
-                    stroke-width="1.2" opacity="0.75"/>
-
-              <!-- Поток-дашоффсет на входе (приглушённый) -->
-              <line id="proc2-flow-in" class="px-stroke" x1="0" y1="140" x2="140" y2="140"
-                    stroke-width="1" opacity="0.45"/>
-
-              <!-- Метки на корпусе -->
-              <text class="px-label" x="272" y="100">корпус</text>
-              <text class="px-label" x="272" y="120">нерж. сталь</text>
-              <text class="px-label" x="20" y="450">только механика · 5 мкм</text>
-              <text class="px-label" x="20" y="471">минсостав сохраняется</text>
+            <svg class="cutaway" role="img" id="proc-svg-2" viewBox="0 0 1122 1402" aria-label="Два картриджа задерживают частицы взвеси, пропуская воду с растворёнными минералами.">
+              <image id="plate-filter" href="images/cutaways/filter.webp" width="1122" height="1402"/>
             </svg>
+            <div class="cutaway-note"><span>Фильтрация</span><span>5 мкм</span></div>
             <span class="process__meter" aria-hidden="true"></span>
           </div>
           <div class="process__caption">
@@ -623,124 +369,10 @@
         <article class="process__step reveal" data-step="3">
           <div class="process__stage">
           <div class="photo wide">
-            <svg class="proc-svg" role="img" id="proc-svg-3" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-label="Купаж и холодная карбонизация">
-
-              <defs>
-                <linearGradient id="syrup-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#5a0617" stop-opacity="0.92"/>
-                  <stop offset="1" stop-color="#BA0C2F" stop-opacity="0.85"/>
-                </linearGradient>
-                <linearGradient id="water-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#7a8da0" stop-opacity="0.45"/>
-                  <stop offset="1" stop-color="#b0c0d0" stop-opacity="0.55"/>
-                </linearGradient>
-                <linearGradient id="sat-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#5a0617" stop-opacity="0.85"/>
-                  <stop offset="1" stop-color="#BA0C2F" stop-opacity="0.92"/>
-                </linearGradient>
-                <radialGradient id="sat-glow" cx="0.5" cy="0.5" r="0.8">
-                  <stop offset="0" stop-color="#BA0C2F" stop-opacity="0.18"/>
-                  <stop offset="1" stop-color="#BA0C2F" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-
-              <!-- Подписи -->
-              <text class="px-label" x="30" y="35">купаж + CO₂ · +2 °C · 4,2 бар</text>
-
-              <!-- Сироп — танк сверху слева -->
-              <g transform="translate(60 100)">
-                <rect class="px-stroke-faint" x="0" y="0" width="80" height="80" rx="3" stroke-width="1.2"/>
-                <ellipse class="px-stroke-faint" cx="40" cy="0" rx="40" ry="4" stroke-width="1.2"/>
-                <!-- сироп с градиентом -->
-                <rect fill="url(#syrup-grad)" x="2" y="20" width="76" height="58"/>
-                <text class="px-label px-label-accent" x="0" y="-10">сироп</text>
-                <text class="px-label" x="0" y="116">со специями</text>
-              </g>
-
-              <!-- Вода — танк -->
-              <g transform="translate(60 290)">
-                <rect class="px-stroke-faint" x="0" y="0" width="80" height="80" rx="3" stroke-width="1.2"/>
-                <ellipse class="px-stroke-faint" cx="40" cy="0" rx="40" ry="4" stroke-width="1.2"/>
-                <rect fill="url(#water-grad)" x="2" y="14" width="76" height="64"/>
-                <text class="px-label" x="0" y="-10">вода</text>
-                <text class="px-label" x="0" y="110">артезианская · 240 м</text>
-              </g>
-
-              <!-- Y-смеситель — линии от двух танков сходятся в точку -->
-              <path class="px-stroke-faint" d="M 140 180 Q 200 180 240 250" stroke-width="1.8" opacity="0.7" fill="none"/>
-              <path class="px-stroke" d="M 140 330 Q 200 330 240 270" stroke-width="1.8" opacity="0.5" fill="none"/>
-              <circle class="px-stroke" cx="240" cy="260" r="8" stroke-width="1.2"/>
-
-              <!-- Поток-дашоффсет на каждом подающем -->
-              <path id="proc3-flow-syrup" class="px-stroke-bordeaux" d="M 140 180 Q 200 180 240 250"
-                    stroke-width="1.2" opacity="0.85" fill="none"/>
-              <path id="proc3-flow-water" class="px-stroke" d="M 140 330 Q 200 330 240 270"
-                    stroke-width="1.2" opacity="0.65" fill="none"/>
-
-              <!-- Соединительная труба от смесителя к сатуратору -->
-              <line class="px-stroke" x1="248" y1="260" x2="370" y2="260" stroke-width="1.6"/>
-              <line id="proc3-flow-mix" class="px-stroke-bordeaux" x1="248" y1="260" x2="370" y2="260"
-                    stroke-width="1.1" opacity="0.85"/>
-
-              <!-- Сатуратор — большой вертикальный цилиндр -->
-              <!-- Радиальный glow вокруг сатуратора -->
-              <ellipse cx="460" cy="250" rx="160" ry="200" fill="url(#sat-glow)"/>
-              <g transform="translate(370 90)">
-                <rect class="px-stroke-faint" x="0" y="0" width="180" height="320" rx="6" stroke-width="1.4"/>
-                <ellipse class="px-stroke-faint" cx="90" cy="0" rx="90" ry="9" stroke-width="1.4"/>
-                <ellipse class="px-stroke-faint" cx="90" cy="320" rx="90" ry="9" stroke-width="1.4" fill="none"/>
-
-                <!-- Клипмаска для жидкости -->
-                <defs>
-                  <clipPath id="sat-clip-3"><rect x="0" y="0" width="180" height="320" rx="6"/></clipPath>
-                </defs>
-                <g clip-path="url(#sat-clip-3)">
-                  <!-- Жидкость заполняет снизу (градиент) -->
-                  <rect id="proc3-sat-fill" fill="url(#sat-grad)" x="0" y="30" width="180" height="290"/>
-                  <path id="proc3-surface" stroke="#ffb592" stroke-width="3" d="M0 30H180"/>
-                  <!-- Пузыри CO2 -->
-                  <g id="proc3-bubbles">
-                    <circle class="px-fill-paper" cx="40" cy="58" r="3.5" opacity=".9"/>
-                    <circle class="px-fill-paper" cx="70" cy="110" r="2.5" opacity=".9"/>
-                    <circle class="px-fill-paper" cx="105" cy="72" r="4" opacity=".9"/>
-                    <circle class="px-fill-paper" cx="140" cy="140" r="3" opacity=".9"/>
-                    <circle class="px-fill-paper" cx="55" cy="184" r="2" opacity=".9"/>
-                    <circle class="px-fill-paper" cx="120" cy="194" r="2.8" opacity=".9"/>
-                    <circle class="px-fill-paper" cx="90" cy="211" r="3.5" opacity=".9"/>
-                  </g>
-                </g>
-
-                <text class="px-label" x="0" y="-23">сатуратор</text>
-                <text class="px-label px-label-accent" x="0" y="357">+2 °C · 4,2 бар</text>
-              </g>
-
-              <!-- CO2-баллон сверху справа -->
-              <g transform="translate(610 70)">
-                <!-- баллон -->
-                <rect class="px-stroke-faint" x="0" y="20" width="50" height="120" rx="25" stroke-width="1.2"/>
-                <ellipse class="px-stroke-faint" cx="25" cy="20" rx="25" ry="6" stroke-width="1.2"/>
-                <!-- горловина -->
-                <rect class="px-stroke" x="20" y="6" width="10" height="14" stroke-width="1"/>
-                <!-- манометр -->
-                <circle class="px-stroke" cx="25" cy="0" r="6" stroke-width="0.9"/>
-                <line id="proc3-valve" class="px-stroke-bordeaux" x1="25" y1="0" x2="29" y2="-3" stroke-width="1.2"/>
-                <!-- лейбл CO₂ — по центру баллона (cylinder cx=25 в g-координатах) -->
-                <text class="px-label px-label-accent" x="25" y="80" text-anchor="middle" font-size="12" letter-spacing=".15em">CO₂</text>
-              </g>
-
-              <!-- Трубка от CO₂ в сатуратор -->
-              <path class="px-stroke" d="M635 210H580V280Q580 320 558 320H460" stroke-width="1.4" fill="none"/>
-              <path id="proc3-co2-flow" class="px-stroke" d="M635 210H580V280Q580 320 558 320H460"
-                    stroke-width="0.9" opacity="0.55" fill="none"/>
-
-              <!-- Выход из сатуратора (готовый напиток) — на мобильном правый край viewBox обрезается -->
-              <line stroke="#1e1511" stroke-width="15" x1="569" x2="591" y1="260" y2="260"/>
-              <line class="px-stroke-faint" x1="550" y1="260" x2="778" y2="260" stroke-width="2"/>
-              <line id="proc3-out" class="px-stroke-bordeaux" x1="550" y1="260" x2="778" y2="260" stroke-width="1.8" opacity="0.85"/>
-              <text class="px-label px-label-accent" x="778" y="242" text-anchor="end">готовый купаж</text>
-              <text class="px-label" x="778" y="292" text-anchor="end">→ на розлив</text>
-
+            <svg class="cutaway" role="img" id="proc-svg-3" viewBox="0 0 1586 992" aria-label="Сироп и вода соединяются слева. В камеру справа из баллона подаётся углекислый газ. Выход для готового купажа внизу.">
+              <image id="plate-blend" href="images/cutaways/blend.webp" width="1586" height="992"/>
             </svg>
+            <div class="cutaway-note"><span>Купаж и CO₂</span><span>+2 °C · 4,2 бар</span></div>
             <span class="process__meter" aria-hidden="true"></span>
           </div>
           <div class="process__caption">
@@ -756,125 +388,10 @@
         <article class="process__step reveal" data-step="4">
           <div class="process__stage">
           <div class="photo">
-            <svg class="proc-svg" role="img" id="proc-svg-4" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-label="Линия розлива бутылок">
-
-              <!-- Форматы розлива -->
-              <text class="px-label" x="380" y="24" text-anchor="end">стекло · ПЭТ</text>
-
-              <!-- Подающий резервуар (готовый купаж) — танк со фланцами -->
-              <defs>
-                <linearGradient id="tank4-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#8C0A24" stop-opacity="0.92"/>
-                  <stop offset="1" stop-color="#BA0C2F" stop-opacity="0.95"/>
-                </linearGradient>
-                <!-- Маска формы танка: верхний эллипс + корпус + нижний эллипс -->
-                <clipPath id="tank4-clip">
-                  <ellipse cx="40" cy="0" rx="40" ry="6"/>
-                  <rect x="0" y="0" width="80" height="44"/>
-                  <ellipse cx="40" cy="44" rx="40" ry="6"/>
-                </clipPath>
-              </defs>
-              <g transform="translate(160 38)">
-                <!-- Жидкость, заливающая всю форму танка (через clipPath) -->
-                <rect fill="url(#tank4-grad)" x="0" y="-6" width="80" height="56" clip-path="url(#tank4-clip)"/>
-                <!-- Контур (поверх заливки) -->
-                <ellipse class="px-stroke-faint" cx="40" cy="0" rx="40" ry="6" stroke-width="1.2" fill="none"/>
-                <rect class="px-stroke-faint" x="0" y="0" width="80" height="44" stroke-width="1.2" fill="none"/>
-                <ellipse class="px-stroke-faint" cx="40" cy="44" rx="40" ry="6" stroke-width="1.2" fill="none"/>
-                <text class="px-label" x="-12" y="17" text-anchor="end">купаж<tspan x="-12" dy="15">из сатуратора</tspan></text>
-              </g>
-
-              <!-- Дозирующая трубка вниз от низа танка к крану -->
-              <line class="px-stroke" x1="200" y1="88" x2="200" y2="116" stroke-width="1.6"/>
-              <line id="proc4-tap-flow" class="px-stroke-bordeaux" x1="200" y1="88" x2="200" y2="116"
-                    stroke-width="1.1" opacity="0.85"/>
-
-              <!-- Кран (фланец-сопло) -->
-              <path class="px-stroke" d="M 190 116 L 210 116 L 206 124 L 194 124 Z" stroke-width="1.2" fill="rgba(244,240,232,.08)"/>
-              <text class="px-label" x="218" y="118">кран · дозатор</text>
-
-              <!-- Подсветка под краном (radial glow) -->
-              <defs>
-                <radialGradient id="proc4-glow" cx="0.5" cy="0" r="0.5">
-                  <stop offset="0" stop-color="#BA0C2F" stop-opacity="0.22"/>
-                  <stop offset="1" stop-color="#BA0C2F" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-              <rect x="160" y="124" width="80" height="120" fill="url(#proc4-glow)"/>
-
-              <!-- Поток-капли из крана к бутылке -->
-              <line id="proc4-pour" class="px-stroke-bordeaux" x1="200" y1="124" x2="200" y2="238"
-                    stroke-width="2.8" opacity="0"/>
-
-              <!-- Конвейер (металлическая полоса с заклёпками) -->
-              <rect x="20" y="240" width="360" height="10" fill="rgba(244,240,232,.06)" stroke="rgba(244,240,232,.4)" stroke-width="0.8"/>
-              <g fill="rgba(244,240,232,.35)">
-                <circle cx="40" cy="245" r="1"/><circle cx="80" cy="245" r="1"/><circle cx="120" cy="245" r="1"/>
-                <circle cx="160" cy="245" r="1"/><circle cx="200" cy="245" r="1"/><circle cx="240" cy="245" r="1"/>
-                <circle cx="280" cy="245" r="1"/><circle cx="320" cy="245" r="1"/><circle cx="360" cy="245" r="1"/>
-              </g>
-
-              <!-- Метки на конвейере -->
-              <text class="px-label" x="20" y="276">→ конвейер · 0,33 / 0,5 / 1 л</text>
-
-              <!-- Клипмаски для тела бутылок (для жидкости) -->
-              <defs>
-                <clipPath id="bot-fill-0"><path d="M -10 -36 L 10 -36 L 10 -4 Q 10 -2 8 -2 L -8 -2 Q -10 -2 -10 -4 Z"/></clipPath>
-                <clipPath id="bot-fill-1"><path d="M -10 -36 L 10 -36 L 10 -4 Q 10 -2 8 -2 L -8 -2 Q -10 -2 -10 -4 Z"/></clipPath>
-                <clipPath id="bot-fill-2"><path d="M -10 -36 L 10 -36 L 10 -4 Q 10 -2 8 -2 L -8 -2 Q -10 -2 -10 -4 Z"/></clipPath>
-                <clipPath id="bot-fill-3"><path d="M -10 -36 L 10 -36 L 10 -4 Q 10 -2 8 -2 L -8 -2 Q -10 -2 -10 -4 Z"/></clipPath>
-              </defs>
-
-              <!-- 4 бутылки на конвейере (каждая — group с translate; силуэт inline) -->
-              <clipPath id="belt-clip"><rect x="20" y="130" width="360" height="111"/></clipPath>
-              <g clip-path="url(#belt-clip)">
-              <g id="proc4-bottles">
-                <g class="proc4-bottle" data-i="0" transform="translate(120 242)">
-                  <!-- пробка (появляется ПОСЛЕ наполнения) -->
-                  <rect class="proc4-cap px-fill-bordeaux" x="-5" y="-58" width="10" height="6" opacity="0"/>
-                  <!-- горлышко -->
-                  <rect class="px-stroke" x="-4" y="-52" width="8" height="6" stroke-width="0.9" fill="none"/>
-                  <!-- тело -->
-                  <path class="px-stroke" d="M -4 -46 Q -10 -42 -10 -36 L -10 -4 Q -10 -2 -8 -2 L 8 -2 Q 10 -2 10 -4 L 10 -36 Q 10 -42 4 -46 Z" stroke-width="1.2" fill="none"/>
-                  <g clip-path="url(#bot-fill-0)">
-                    <rect class="proc4-fill px-fill-bordeaux" x="-10" y="-2" width="20" height="0" opacity="0.85"/>
-                  </g>
-                </g>
-                <g class="proc4-bottle" data-i="1" transform="translate(200 242)">
-                  <rect class="proc4-cap px-fill-bordeaux" x="-5" y="-58" width="10" height="6" opacity="0"/>
-                  <rect class="px-stroke" x="-4" y="-52" width="8" height="6" stroke-width="0.9" fill="none"/>
-                  <path class="px-stroke" d="M -4 -46 Q -10 -42 -10 -36 L -10 -4 Q -10 -2 -8 -2 L 8 -2 Q 10 -2 10 -4 L 10 -36 Q 10 -42 4 -46 Z" stroke-width="1.2" fill="none"/>
-                  <g clip-path="url(#bot-fill-1)">
-                    <rect class="proc4-fill px-fill-bordeaux" x="-10" y="-2" width="20" height="0" opacity="0.85"/>
-                  </g>
-                </g>
-                <g class="proc4-bottle" data-i="2" transform="translate(280 242)">
-                  <rect class="proc4-cap px-fill-bordeaux" x="-5" y="-58" width="10" height="6" opacity="1"/>
-                  <rect class="px-stroke" x="-4" y="-52" width="8" height="6" stroke-width="0.9" fill="none"/>
-                  <path class="px-stroke" d="M -4 -46 Q -10 -42 -10 -36 L -10 -4 Q -10 -2 -8 -2 L 8 -2 Q 10 -2 10 -4 L 10 -36 Q 10 -42 4 -46 Z" stroke-width="1.2" fill="none"/>
-                  <g clip-path="url(#bot-fill-2)">
-                    <rect class="proc4-fill px-fill-bordeaux" x="-10" y="-34" width="20" height="32" opacity="0.85"/>
-                  </g>
-                </g>
-                <g class="proc4-bottle" data-i="3" transform="translate(360 242)">
-                  <rect class="proc4-cap px-fill-bordeaux" x="-5" y="-58" width="10" height="6" opacity="1"/>
-                  <rect class="px-stroke" x="-4" y="-52" width="8" height="6" stroke-width="0.9" fill="none"/>
-                  <path class="px-stroke" d="M -4 -46 Q -10 -42 -10 -36 L -10 -4 Q -10 -2 -8 -2 L 8 -2 Q 10 -2 10 -4 L 10 -36 Q 10 -42 4 -46 Z" stroke-width="1.2" fill="none"/>
-                  <g clip-path="url(#bot-fill-3)">
-                    <rect class="proc4-fill px-fill-bordeaux" x="-10" y="-34" width="20" height="32" opacity="0.85"/>
-                  </g>
-                </g>
-              </g>
-
-              </g>
-
-              <!-- Укупорка после остановки транспортёра -->
-              <g id="proc4-press">
-                <path d="M280 134V158M266 158H294V171H266Z" class="px-stroke" stroke-width="1.6"/>
-                <path d="M272 174H288" stroke="#ff5769" stroke-width="3"/>
-              </g>
-
+            <svg class="cutaway" role="img" id="proc-svg-4" viewBox="0 0 1448 1086" aria-label="На конвейере слева направо — пустая стеклянная бутылка, розлив через дозатор и укупорка.">
+              <image id="plate-bottling" href="images/cutaways/bottling.webp" width="1448" height="1086"/>
             </svg>
+            <div class="cutaway-note"><span>Розлив в стекло</span><span>0,33 л</span></div>
             <span class="process__meter" aria-hidden="true"></span>
           </div>
           <div class="process__caption">
@@ -1292,7 +809,7 @@
 
 <script src="vendor/gsap-3.13.0.min.js"></script>
 <script src="vendor/ScrollTrigger-3.13.0.min.js"></script>
-<script src="app.js?v=20261222-flow"></script>
+<script src="app.js?v=20261222-cutaways"></script>
 
 <!-- Structured data: Organization + LocalBusiness + Products -->
 <script type="application/ld+json">

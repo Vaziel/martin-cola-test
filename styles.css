@@ -995,37 +995,31 @@ p.long { color: var(--ink-2); }
   object-fit: cover;
 }
 
-/* Inline SVG-composition внутри .photo для секции производства */
-.photo .proc-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+/* Снимок аппарата и анимированные слои используют общие координаты. */
+.cutaway {
   display: block;
-  background:
-    radial-gradient(ellipse 60% 50% at 50% 55%, rgba(186,12,47,.10), transparent 70%),
-    linear-gradient(180deg, #1F1813 0%, #100A07 100%);
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: calc(100% - 36px);
+  background: #140e09;
 }
-.proc-svg .px-stroke { stroke: rgba(244,240,232,.55); fill: none; stroke-linecap: round; }
-.proc-svg .px-stroke-faint { stroke: rgba(244,240,232,.18); fill: none; }
-.proc-svg .px-fill-paper { fill: rgba(244,240,232,.92); }
-.proc-svg .px-fill-paper-mid { fill: rgba(244,240,232,.45); }
-.proc-svg .px-fill-bordeaux { fill: var(--bordeaux); }
-.proc-svg .px-stroke-bordeaux { stroke: var(--bordeaux); fill: none; stroke-linecap: round; }
-.proc-svg .px-label {
-  font-family: var(--mono);
-  font-size: 8.5px;
-  letter-spacing: .12em;
+.cutaway-note {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 clamp(8px, 1vw, 16px);
+  height: 36px;
+  background: #17110e;
+  color: #f4ece0;
+  font: 11px/1.25 var(--mono);
+  letter-spacing: .045em;
   text-transform: uppercase;
-  fill: rgba(244,240,232,.45);
 }
-.proc-svg .px-label-accent { fill: var(--bordeaux); }
-.proc-svg .px-flow {
-  fill: none;
-  stroke: rgba(244,240,232,.35);
-  stroke-width: 1.4;
-  stroke-dasharray: 4 6;
-}
+.cutaway-note span + span { color: #eac8a1; text-align: right; }
 
 /* =========================================================================
    3. ИСТОЧНИК / THE WELL
@@ -1044,13 +1038,14 @@ p.long { color: var(--ink-2); }
 .well__diagram {
   position: sticky;
   top: 100px;
-  height: calc(100vh - 140px);
-  max-height: 780px;
-  background: var(--paper-warm);
-  border: 1px solid var(--hairline);
-  padding: 20px;
+  box-sizing: content-box;
+  width: min(calc(100% - 2px), 62svh, 600px);
+  aspect-ratio: 4 / 5;
+  justify-self: center;
+  border: 1px solid #48352b;
+  padding-bottom: 36px;
+  overflow: hidden;
 }
-.well__diagram svg { width: 100%; height: 100%; }
 .well__copy { padding-bottom: clamp(260px, 48vh, 600px); }
 
 .well__numwrap {
@@ -1139,18 +1134,14 @@ p.long { color: var(--ink-2); }
      Когда wrap кончается → диаграмма отпускается и текст начинает скроллиться нормально. */
   .well__diagram-wrap {
     display: block;
-    height: min(198svh, 1620px);
+    height: min(172svh, 1460px);
     margin-bottom: 48px;
   }
   .well__diagram {
-    position: sticky;
-    top: 80px;
-    height: calc(100svh - 100px);
-    max-height: 720px;
+    top: clamp(84px, 12svh, 116px);
+    margin-inline: auto;
     z-index: 2;
-    background: var(--paper-warm);
   }
-  .well__diagram svg { max-width: 100%; height: 100%; }
   /* На десктопе .well__copy имеет padding-bottom clamp(260, 48vh, 600) —
      это компенсация под sticky-диаграмму. На мобильном sticky выполняется
      отдельным .well__diagram-wrap, поэтому нижний отступ не нужен. */
@@ -1235,8 +1226,10 @@ p.long { color: var(--ink-2); }
 .process__step[data-step="3"] { --travel: 66svh; }
 .process__step[data-step="4"] { --travel: 77svh; }
 .process__step .photo {
+  box-sizing: content-box;
+  padding-bottom: 36px;
   aspect-ratio: 4 / 3;
-  width: 100%;
+  width: calc(100% - 2px);
   border: 1px solid #48352b;
   justify-self: center;
 }
@@ -1253,7 +1246,7 @@ p.long { color: var(--ink-2); }
   background: linear-gradient(90deg, #aa0d2d, #ff2344 86%, #ffe1ae);
   transform-origin: left;
 }
-.process--moving .process__meter { display: block; }
+.well--animated .process__meter, .process--moving .process__meter { display: block; }
 .process__step:nth-child(2) { padding-left: clamp(0px, 6vw, 80px); }
 .process__step:nth-child(4) { padding-left: clamp(0px, 10vw, 140px); }
 .process__progress-item { position: relative; transition-duration: 180ms; }
@@ -1282,33 +1275,6 @@ p.long { color: var(--ink-2); }
 @media (max-height: 635px) {
   .process__sticky { position: relative; top: 0; }
 }
-.proc-svg .px-stroke-faint { stroke: #cbb19880; }
-.proc-svg .fluid, #proc2-flow-out, #proc2-flow-in,
-#proc3-flow-syrup, #proc3-flow-water, #proc3-flow-mix,
-#proc3-co2-flow, #proc3-out, #proc4-tap-flow {
-  fill: none;
-  stroke: #ff3953;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.proc-svg .flow-tip { fill: #fff3da; stroke: #ff4059; stroke-width: 2; }
-#proc1-drops circle, #proc2-particles circle { fill: #ffe0a6; }
-#proc2-pleats { stroke: #ffae86; stroke-width: 1.8; }
-#proc2-flow-in { stroke: #e6c4a4; }
-#proc3-flow-water, #proc3-co2-flow { stroke: #ffecd4; stroke-width: 5; }
-#proc3-flow-syrup, #proc3-flow-mix, #proc3-out { stroke-width: 6; }
-#proc3-bubbles circle { stroke: #fff2d8; stroke-width: 2.4; fill: #ffdab35e; }
-#proc4-pour { stroke: #ff4962; }
-.proc-svg .px-label {
-  fill: #dfd3c0;
-  letter-spacing: .06em;
-  paint-order: stroke;
-  stroke: #21130fea;
-  stroke-width: 2;
-}
-.proc-svg .px-label-accent { fill: #ff8191; }
-#proc-svg-3 .px-label { font-size: 14px; }
-
 .process__caption {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -1362,19 +1328,6 @@ p.long { color: var(--ink-2); }
   .process--moving .process__step .photo.tall { max-width: min(100%, 49svh); }
   .process__progress { display: none; }
 
-  /* SVG-лейблы — у каждого этапа свой viewBox, разный коэффициент масштаба.
-     Подбираем font-size так, чтобы экранный размер ≈ 9-11 CSS px. */
-  .proc-svg .px-label { fill: rgba(244,240,232,.85); }
-  .proc-svg .px-label-accent { fill: #ff8191; }
-
-  /* step 1 (400×300, фото 4/3 100%): scale ≈ 0.84 */
-  #proc-svg-1 .px-label { font-size: 11px; }
-  /* step 2 (400×500, фото 4/5 78%): scale ≈ 0.65 */
-  #proc-svg-2 .px-label { font-size: 12px; }
-  /* У схемы купажа ширина viewBox вдвое больше. */
-  #proc-svg-3 .px-label { font-size: 19px; letter-spacing: .01em; }
-  /* step 4 (400×300, фото 4/3 100%): scale ≈ 0.84 */
-  #proc-svg-4 .px-label { font-size: 11px; }
 }
 
 /* Одна шкала связывает переходы, интерактивные элементы остаются на месте. */
@@ -2496,36 +2449,8 @@ p.long { color: var(--ink-2); }
 }
 
 /* =========================================================================
-   SVG WELL DIAGRAM
+   WELL
    ========================================================================= */
-
-.well-diagram-svg .layer-label {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 9px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  fill: var(--ink-2);
-}
-.well-diagram-svg .depth-tick {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 9px;
-  letter-spacing: 1.5px;
-  fill: var(--ink-2);
-}
-.well-diagram-svg .accent { fill: var(--bordeaux); }
-.well-diagram-svg .accent-text { fill: var(--bordeaux); font-weight: 500; }
-.well-diagram-svg .pipe { stroke: var(--ink); stroke-width: 1; fill: none; }
-.well-diagram-svg .draw-line { stroke-dasharray: 320; }
-.well-diagram-svg .pipe { opacity: .64; }
-.well-diagram-svg .layer-label, .well-diagram-svg .depth-tick {
-  fill: #fcf3de;
-  letter-spacing: .55px;
-  font-size: 10px;
-  paint-order: stroke;
-  stroke: #221510;
-  stroke-width: 2px;
-}
-.well-diagram-svg .accent-text { fill: #ff9d98; }
 .well__guide {
   position: absolute;
   top: 0;
@@ -2546,10 +2471,7 @@ p.long { color: var(--ink-2); }
 }
 .well:not(.well--animated) .well__diagram-wrap { height: auto; }
 .well:not(.well--animated) .well__copy { padding-bottom: 0; }
-.well:not(.well--animated) .well__diagram { position: relative; top: auto; height: clamp(420px, 75svh, 720px); }
-@media (max-width: 900px) {
-  .well__diagram { padding: 8px; }
-}
+.well:not(.well--animated) .well__diagram { position: relative; top: auto; }
 @media (max-width: 480px) {
   .hp-bar { width: 14vw; }
   .heritage__progress { gap: 8px; }

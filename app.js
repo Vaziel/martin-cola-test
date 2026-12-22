@@ -136,9 +136,10 @@
       history.classList.remove('heritage--flat');
       well.classList.add('well--animated');
       const clearHistory = animateHistory(history);
-      animateWell(wide);
+      const clearWell = animateWell(wide);
       return () => {
         clearHistory();
+        clearWell();
         history.classList.add('heritage--flat');
         well.classList.remove('well--animated');
       };
@@ -245,104 +246,302 @@
     };
   }
 
+  // Один отсчёт 0…1 для всех слоёв. При смене media query остаётся исходный кадр.
+  function cutaway(box, track, id, build, sticky = box) {
+    const svg = box.querySelector('.cutaway');
+    const plate = svg.querySelector('image');
+    const note = box.querySelector('.cutaway-note span');
+    const original = note.textContent;
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        id, trigger: track, scrub: true,
+        start: () => 'top ' + getComputedStyle(sticky).top,
+        end: () => '+=' + Math.max(1, track.offsetHeight - sticky.offsetHeight)
+      }
+    });
+    tl.from(box.querySelector('.process__meter'), { scaleX: 0, duration: 1 }, 0);
+
+    function add(parent, name, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      parent.appendChild(el);
+      return el;
+    }
+    const layer = add(svg, 'g', { 'aria-hidden': true });
+    const defs = add(layer, 'defs');
+    let serial = 0;
+    function paint(name, attrs = {}) {
+      const key = id + '-fx-' + serial++;
+      const element = add(defs, name, { id: key, ...attrs });
+      return [element, 'url(#' + key + ')'];
+    }
+    function gradient(stops, radial = false) {
+      const [g, url] = paint(radial ? 'radialGradient' : 'linearGradient');
+      for (const [offset, color, alpha = 1] of stops) {
+        add(g, 'stop', { offset, 'stop-color': color, 'stop-opacity': alpha });
+      }
+      return url;
+    }
+    function clip(d, parent = layer) {
+      const [mask, url] = paint('clipPath');
+      add(mask, 'path', { d });
+      return add(parent, 'g', { 'clip-path': url });
+    }
+    function copy(parent, x = 0, y = 0) {
+      return add(parent, 'use', { href: '#' + plate.id, x, y });
+    }
+    function flash(el, start, end, opacity = 1) {
+      const fade = Math.min(.065, (end - start) / 3);
+      tl.fromTo(el, { opacity: 0 }, { opacity, duration: fade }, start)
+        .to(el, { opacity: 0, duration: fade }, end - fade);
+    }
+
+    // Блик движется внутри трубы, зависимость от прокрутки остаётся обратимой.
+    function flow(d, width, color, start, end, parent = layer) {
+      const path = add(defs, 'path', { d });
+      const length = path.getTotalLength();
+      const shine = gradient([[0,'#fff'],[.13,color,.92],[.46,color,.48],[1,color,0]], true);
+      const g = add(parent, 'g');
+      add(g, 'ellipse', { rx: width * 1.58, ry: width * .59, fill: shine });
+      const front = { distance: 0 };
+      tl.to(front, {
+        distance: length, duration: end - start,
+        onUpdate() {
+          const p = path.getPointAtLength(front.distance);
+          const q = path.getPointAtLength(front.distance + 1);
+          const angle = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;
+          g.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ') rotate(' + angle + ')');
+        }
+      }, start);
+      flash(g, start, end);
+    }
+
+    // Пустая часть скрывает жидкость до ватерлинии. Кромка берётся из того же снимка.
+    function fill(parent, x, width, surface, bottom, start, end, dry, rim = 18) {
+      const cover = add(parent, 'g');
+      const rect = add(cover, 'rect', { x, width, y: surface - rim, height: bottom - surface + rim });
+      if (typeof dry === 'string') {
+        rect.setAttribute('fill', dry);
+        // Плавный стык с освещённым сводом резервуара.
+        const [fade, fadeUrl] = paint('linearGradient', {
+          gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: surface - rim * 4, y2: surface - rim
+        });
+        add(fade, 'stop', { offset: 0, 'stop-color': 'white', 'stop-opacity': 0 });
+        add(fade, 'stop', { offset: 1, 'stop-color': 'white' });
+        const [mask, url] = paint('mask');
+        add(mask, 'rect', { x, width, y: 0, height: bottom, fill: fadeUrl });
+        cover.setAttribute('mask', url);
+        add(cover, 'rect', { x, width, y: surface - rim * 4, height: rim * 3 + 1, fill: dry });
+      } else {
+        const [mask, url] = paint('clipPath');
+        mask.appendChild(rect);
+        cover.setAttribute('clip-path', url);
+        dry(cover);
+      }
+      const lip = add(parent, 'g');
+      const inset = typeof dry === 'function' ? 55 : 0;
+      const lipWidth = width - 2 * inset;
+      copy(clip('M' + (x + inset) + ' ' + (surface - rim) + 'h' + lipWidth +
+        'v' + (rim * 2) + 'h-' + lipWidth + 'Z', lip));
+      tl.to(rect, { attr: { height: rim }, duration: end - start }, start)
+        .fromTo(lip, { y: bottom - surface }, { y: 0, duration: end - start }, start)
+        .to(cover, { opacity: 0, duration: .04 }, end - .04)
+        .to(lip, { opacity: 0, duration: .02 }, end);
+    }
+
+    function fizz(parent, x, y, spread, rise, start, end, count) {
+      const foam = gradient([[0, '#270d03', .05], [.7, '#ffb55e', .1], [.9, '#ffbd66', .75], [1, '#561702', .4]], true);
+      for (let i = 0; i < count; i++) {
+        const n = (i * 37 % 97) / 97;
+        const r = 4 + (i * 13 % 11);
+        const t = start + (end - start) * (i / count) * .63;
+        const duration = (end - start) * (.35 + .25 * n);
+        const bubble = add(parent, 'g');
+        add(bubble, 'circle', { r, fill: foam });
+        add(bubble, 'ellipse', { cx: -r * .26, cy: -r * .64, rx: r * .36, ry: r * .15, fill: '#fff6cb' });
+        tl.fromTo(bubble, { x, y, scale: .32 }, {
+          x: x + spread * (.1 + n), y: y - rise * (1 - .45 * n), scale: 1,
+          duration, ease: 'power1.in'
+        }, t);
+        flash(bubble, t, t + duration);
+      }
+    }
+    const labels = build({ tl, add, layer, copy, clip, flow, flash, gradient, fill, fizz });
+    function update() {
+      const p = tl.progress();
+      const [, text] = labels.find(([until]) => p < until) || [1, original];
+      if (note.textContent !== text) note.textContent = text;
+    }
+    tl.eventCallback('onUpdate', update);
+    update();
+    return () => {
+      layer.remove();
+      note.textContent = original;
+    };
+  }
+
   function animateProcess() {
     const section = document.querySelector('#process');
     section.classList.add('process--moving');
-    const steps = gsap.utils.toArray('.process__step', section);
     const builders = [extraction, filtration, blending, bottling];
-    steps.forEach((step, i) => {
-      const stage = step.querySelector('.process__stage');
-      // Весь рабочий ход приходится на видимую неподвижную схему.
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          id: 'machine-' + (i + 1), trigger: step, scrub: true,
-          start: () => 'top ' + getComputedStyle(stage).top,
-          end: () => '+=' + (step.offsetHeight - stage.offsetHeight)
-        }
+    const clear = gsap.utils.toArray('.process__step', section).map((step, i) =>
+      cutaway(step.querySelector('.photo'), step, 'machine-' + (i + 1),
+        builders[i], step.querySelector('.process__stage')));
+    return () => {
+      clear.forEach(remove => remove());
+      section.classList.remove('process--moving');
+    };
+  }
+
+  function blending({ tl, add, layer, clip, gradient, flow, fill, fizz, flash }) {
+    const tank = clip('M653 241Q653 161 731 151H1133Q1204 166 1204 242V565H1113Q1096 582 1111 610H1204V742Q1205 790 1260 790V873Q1195 872 1151 887L828 895Q655 895 652 751Z');
+    const bronze = gradient([[0,'#271005'],[.07,'#64391d'],[.2,'#36190b'],[.6,'#1e0b05'],[.92,'#532811'],[1,'#241008']]);
+    // Сначала камера заполняется негазированным купажом.
+    const still = gradient([[0,'#230002'],[.2,'#420002'],[.82,'#680100'],[1,'#880a03',0]], true);
+    const quiet = add(clip('M653 241H1205V891H653Z', tank), 'ellipse', { cx: 966, cy: 539, rx: 317, ry: 420, fill: still });
+    tl.to(quiet, { opacity: 0, duration: .18 }, .58);
+    fill(tank, 650, 610, 235, 897, .22, .68, bronze, 19);
+    const exit = add(layer, 'path', { d: 'M1218 784Q1248 797 1300 797H1573V870H1218Z', fill: '#25120d' });
+    tl.fromTo(exit, { opacity: .92 }, { opacity: 0, duration: .14 }, .8);
+    const inlet = add(tank, 'g');
+    for (const [width, color, opacity] of [[38,'#4b0200',.82],[29,'#b60c00',.85],[9,'#ff973a',.48]]) {
+      const stream = add(inlet, 'path', {
+        d: 'M650 497Q722 494 727 592L731 884', stroke: color, opacity,
+        'stroke-width': width, fill: 'none', 'stroke-dasharray': '0 500'
       });
-      tl.from(stage.querySelector('.process__meter'), { scaleX: 0, duration: 1 }, 0);
-      builders[i](tl);
-    });
-    return () => section.classList.remove('process--moving');
+      tl.to(stream, { attr: { 'stroke-dasharray': '430 500' }, duration: .085 }, .16)
+        .to(stream, { attr: { 'stroke-dasharray': '28 500' }, duration: .247 }, .245);
+    }
+    flash(inlet, .16, .51);
+    flow('M154 310C418 310 350 402 497 476', 85, '#ff7234', 0, .26);
+    flow('M166 750C383 750 364 602 483 524', 74, '#b9efff', 0, .26);
+    flow('M463 498H670', 44, '#ff9c49', .15, .32);
+    flow('M1380 108H1350Q1302 109 1302 178V490Q1302 584 1200 584H1120', 24, '#fff3c2', .47, .66);
+    fizz(tank, 1104, 586, -272, 329, .59, .98, 38);
+    flow('M1055 826Q1170 830 1250 830H1570', 62, '#ff984a', .78, 1);
+    return [[.22,'Вода и сироп'], [.55,'Купаж'], [.82,'Подача CO₂'], [1.1,'На розлив']];
   }
 
-  function trace(tl, selector, start, duration) {
-    const path = document.querySelector(selector);
-    const length = path.getTotalLength();
-    gsap.set(path, { strokeDasharray: length + ' ' + length });
-    tl.fromTo(path, { strokeDashoffset: length }, { strokeDashoffset: 0, duration }, start);
+  function aquifer({ tl, add, layer, clip, flow, fill, flash, gradient }) {
+    const pipe = clip('M530 162H591V999H530Z');
+    const steel = gradient([[0,'#211612'],[.16,'#665546'],[.26,'#9b8172'],[.6,'#48342a'],[.91,'#241c1a'],[1,'#99775e']]);
+    fill(pipe, 529, 64, 204, 1006, .23, .87, steel, 10);
+    const water = clip('M63 888Q186 863 302 889T509 880V1174L433 1195L271 1154L64 1170ZM616 883H1058V1160L800 1205L616 1160Z');
+    for (const x of [287, 832]) {
+      const light = gradient([[0,'#e1ffff',.95],[.45,'#4de0ff',.42],[1,'#089bff',0]], true);
+      const glow = add(water, 'ellipse', { cx: x, cy: 1022, rx: 300, ry: 190, fill: light });
+      flash(glow, 0, .46);
+      tl.to(glow, { x: x < 560 ? 210 : -210, duration: .4 }, 0);
+    }
+    flow('M562 992V200', 45, '#b1f5ff', .35, .95, pipe);
+    flow('M559 127V80Q559 47 594 47H700', 40, '#defbff', .82, 1);
+    return [[.32,'Водоносный горизонт'], [.4,'Глина'], [.72,'Известняк'],
+      [.8,'Песок'], [.87,'Почва'], [1.1,'Устье скважины']];
   }
 
-  function extraction(tl) {
-    trace(tl, '#proc1-flow', 0, .55);
-    const rise = .55 * 224 / 348;
-    tl.to('#proc1-front', { opacity: 1, duration: .04 }, 0)
-      .to('#proc1-front', { attr: { cy: 42 }, duration: rise }, 0)
-      .to('#proc1-front', { attr: { cx: 316 }, duration: .55 - rise }, rise)
-      .to('#proc1-front', { opacity: 0, duration: .04 }, .53)
-      .fromTo('#proc1-jet', { attr: { y2: 50 }, opacity: 0 },
-        { attr: { y2: 118 }, opacity: 1, duration: .08 }, .55)
-      .to('#proc1-jet', { attr: { y2: 64 }, duration: .32 }, .63)
-      .to('#proc1-jet', { opacity: 0, duration: .04 }, .95)
-      .from('#proc1-tank-fill', { attr: { y: 68, height: 0 }, duration: .32 }, .63)
-      .from('#proc1-surface', { y: 54, duration: .32 }, .63);
-    gsap.utils.toArray('#proc1-drops circle').forEach((dot, i) => {
-      const t = .07 + i * .105;
-      tl.fromTo(dot, { attr: { cy: 266 } }, { attr: { cy: 46 }, duration: .36 }, t)
-        .to(dot, { opacity: .95, duration: .04 }, t)
-        .to(dot, { opacity: 0, duration: .04 }, t + .32);
-    });
+  function extraction({ tl, add, layer, clip, gradient, flow, fill, flash }) {
+    const tank = clip('M569 397Q573 337 693 315H1234Q1333 340 1335 401V851Q1335 1005 1151 1005H768Q566 1005 569 833Z');
+    const steel = gradient([[0,'#343332'],[.08,'#82786b'],[.14,'#554e49'],[.48,'#9d9890'],[.55,'#686762'],[.79,'#4d433b'],[.86,'#b29e84'],[.97,'#53473b'],[1,'#201915']]);
+    fill(tank, 566, 775, 429, 1010, .44, .94, steel, 21);
+    for (const y of [795, 711, 630]) {
+      const rotor = clip('M181 ' + (y-22) + 'h134v40H181Z');
+      const sheen = gradient([[0,'#fff7d8',0],[.5,'#fff7d8',.96],[1,'#fff7d8',0]]);
+      const stripe = add(rotor, 'rect', { x: 124, y: y-22, width: 55, height: 40, fill: sheen });
+      tl.to(stripe, { x: 198, duration: .095, repeat: 8 }, (795-y) / 2200);
+    }
+    const pipe = 'M247 357V200Q247 116 331 116H900Q971 116 971 186V228';
+    flow(pipe, 66, '#b0f2ff', .06, .43);
+    flow(pipe, 43, '#e7fbff', .36, .81);
+    const jet = add(layer, 'g');
+    const water = gradient([[0,'#aff8ff',.85],[.11,'#fff'],[.22,'#6793a1'],[.63,'#abdae8',.5],[.86,'#ecffff'],[1,'#517386']]);
+    const stream = add(jet, 'rect', { x: 942, y: 307, width: 62, height: 0, fill: water });
+    tl.to(stream, { attr: { height: 700 }, duration: .08 }, .36)
+      .to(stream, { attr: { height: 122 }, duration: .5 }, .44);
+    flash(jet, .36, .97, .9);
+    return [[.11,'Погружной насос'], [.42,'Подача воды'], [.92,'Наполнение бака'], [1.1,'Резервуар']];
   }
 
-  function filtration(tl) {
-    trace(tl, '#proc2-flow-in', 0, .29);
-    trace(tl, '#proc2-pleats', .31, .46);
-    trace(tl, '#proc2-core', .34, .34);
-    trace(tl, '#proc2-flow-out', .68, .29);
-    gsap.utils.toArray('#proc2-particles circle').forEach((dot, i) => {
-      const cx = dot.getAttribute('cx'), cy = dot.getAttribute('cy');
-      const t = .02 + i * .06;
-      tl.fromTo(dot, { attr: { cx: 0, cy: 140 }, opacity: 0 },
-        { attr: { cx: 144, cy: 140 }, opacity: 1, duration: .3 }, t)
-        .to(dot, { attr: { cx, cy }, duration: .12 + .03 * i }, t + .3);
-    });
-    tl.fromTo('#proc2-front', { attr: { cx: 260 }, opacity: 0 },
-      { opacity: 1, duration: .03 }, .66)
-      .to('#proc2-front', { attr: { cx: 400 }, duration: .29 }, .68)
-      .to('#proc2-front', { opacity: 0, duration: .035 }, .94);
+  function filtration({ tl, add, layer, flow, flash, clip, gradient }) {
+    flow('M14 358C126 358 252 364 335 434', 70, '#c5efff', 0, .34);
+    const amber = gradient([[0,'#fcda8c'],[.62,'#d77c19'],[1,'#693004']], true);
+    for (let i = 0; i < 16; i++) {
+      const t = .01 + i * .014;
+      const y = 454 + (i * 173 % 489);
+      const grain = add(layer, 'circle', { cx: 10, cy: 350, r: 5 + i % 7, fill: amber });
+      tl.fromTo(grain, { attr: { cx: 10, cy: 334 + i * 13 % 70 }, opacity: 0 },
+        { opacity: 1, duration: .04 }, t)
+        .to(grain, { attr: { cx: 280, cy: 394 }, duration: .15 }, t)
+        .to(grain, { attr: { cx: 306 + i * 37 % 164, cy: y }, duration: (y - 390) / 1650 }, t + .15);
+    }
+    for (const [x, start] of [[273,.14],[605,.46]]) {
+      const folds = clip('M' + x + ' 372h245v618h-245Z');
+      const filter = add(folds, 'g');
+      const wash = gradient([[0,'#aeedff',.78],[.44,'#58c8ef',.5],[1,'#317ea6',0]], true);
+      const wet = add(filter, 'ellipse', { cx: x + 123, cy: 320, rx: 310, ry: 298, fill: wash });
+      tl.to(wet, { y: 740, duration: .34 }, start);
+      flash(filter, start, start + .42);
+      for (let i = 0; i < 6; i++) {
+        const t = start + (i % 3) * .023;
+        flow('M' + (x + 15 + i * 40) + ' 376V989', 21, '#e4ffff', t, t + .31, folds);
+      }
+    }
+    flow('M329 1146Q520 1198 753 1154Q825 1140 890 1042Q941 991 1100 1010', 77, '#adf2ff', .69, 1);
+    return [[.18,'Вход воды'], [.49,'Первая ступень'], [.79,'Вторая ступень'], [1.1,'Чистая вода']];
   }
 
-  function blending(tl) {
-    trace(tl, '#proc3-flow-syrup', 0, .22);
-    trace(tl, '#proc3-flow-water', 0, .22);
-    trace(tl, '#proc3-flow-mix', .22, .13);
-    trace(tl, '#proc3-co2-flow', .42, .20);
-    trace(tl, '#proc3-out', .81, .16);
-    tl.from('#proc3-sat-fill', { attr: { y: 320, height: 0 }, duration: .46 }, .35)
-      .from('#proc3-surface', { y: 290, duration: .46 }, .35)
-      .from('#proc3-valve', { rotation: -70, svgOrigin: '25 0', duration: .11 }, .36);
-    gsap.utils.toArray('#proc3-bubbles circle').forEach((dot, i) => {
-      const t = .62 + i * .035;
-      tl.from(dot, { attr: { cx: 90, cy: 230 }, opacity: 0, duration: .98 - t, ease: 'power1.in' }, t);
-    });
-  }
+  function bottling({ tl, add, layer, clip, flow, copy, fill, flash, gradient, fizz }) {
+    const bottle = clip('M615 388H831V870Q733 910 615 870Z');
+    fill(bottle, 615, 210, 432, 901, .16, .58, dry => copy(dry, 378), 12);
+    const pour = add(layer, 'g');
+    const cola = gradient([[0,'#f57510'],[.13,'#f03608'],[.26,'#5f0300'],[.8,'#a40c00'],[1,'#ff9c29']]);
+    const stream = add(pour, 'rect', { x: 706, y: 288, width: 25, height: 0, fill: cola });
+    tl.to(stream, { attr: { height: 613 }, duration: .1 }, .06)
+      .to(stream, { attr: { height: 144 }, duration: .42 }, .16);
+    flash(pour, .055, .605);
+    fizz(bottle, 718, 812, 49, 308, .41, .76, 14);
+    flow('M142 227Q147 153 217 153H714V273', 36, '#ffe49e', 0, .15);
 
-  function bottling(tl) {
-    const line = '#proc4-bottles';
-    const bottle = line + ' [data-i="2"]';
-    // Шаг транспортёра 80 единиц. Сначала горлышко под краном, затем под прессом.
-    trace(tl, '#proc4-tap-flow', .09, .1);
-    tl.fromTo(line, { x: -126 }, { x: -80, duration: .19, ease: 'power1.inOut' }, 0)
-      .fromTo('#proc4-pour', { attr: { y2: 124 } },
-        { attr: { y2: 240 }, opacity: 1, duration: .08 }, .19)
-      .from(bottle + ' .proc4-fill', { attr: { y: -2, height: 0 }, duration: .29 }, .27)
-      .to('#proc4-pour', { attr: { y2: 208 }, duration: .29 }, .27)
-      .to('#proc4-pour', { attr: { y1: 208 }, opacity: 0, duration: .055 }, .56)
-      .to(line, { x: 0, duration: .19, ease: 'power1.inOut' }, .625)
-      .to('#proc4-press', { y: 10, duration: .075, ease: 'power1.inOut' }, .815)
-      .from(bottle + ' .proc4-cap', { y: -10, opacity: 0, duration: .075 }, .815)
-      .to('#proc4-press', { y: 0, duration: .075 }, .89);
+    // Транспортёр проходит ровно один шаг между дозатором и прессом.
+    const conveyor = clip('M141 286H1280Q1334 286 1334 365V816Q1334 890 1255 890H164Q106 888 106 817V371Q106 286 141 286Z');
+    const shade = gradient([[0,'#1a0c05'],[.48,'#100605'],[1,'#180a05']]);
+    add(conveyor, 'rect', { x: 97, y: 285, width: 1245, height: 585, fill: shade });
+    add(conveyor, 'rect', { x: 96, y: 870, width: 1240, height: 20, fill: '#523621' });
+    add(conveyor, 'rect', { x: 96, y: 872, width: 1240, height: 3, fill: '#e9c6a1' });
+    const belt = add(conveyor, 'g');
+    for (const offset of [-378, 0]) {
+      const empty = add(belt, 'g', { transform: 'translate(' + offset + ' 0)' });
+      copy(clip('M291 292H396V355Q391 430 428 505L437 537V889H249V537L260 505Q293 435 291 292Z', empty));
+    }
+    copy(clip('M666 290H776V357Q772 424 806 505L817 537V889H628V537L640 504Q674 427 666 290Z', belt));
+    copy(clip('M1044 289H1175V356Q1174 433 1205 513V889H1013V512Q1046 443 1044 289Z', belt));
+    tl.fromTo(conveyor, { opacity: 0 }, { opacity: 1, duration: .015 }, .59)
+      .to(belt, { x: 385, duration: .19, ease: 'power1.inOut' }, .605)
+      .to(conveyor, { opacity: 0, duration: .018 }, .795);
+    // Следующая пустая бутылка встаёт под дозатор одновременно с укупоркой.
+    const next = add(layer, 'g');
+    const nextBottle = clip('M615 388H831V870Q733 910 615 870Z', next);
+    fill(nextBottle, 615, 210, 432, 901, .845, .976, dry => copy(dry, 378), 12);
+    tl.fromTo(next, { opacity: 0 }, { opacity: 1, duration: .012 }, .793);
+    const refill = add(next, 'rect', { x: 706, y: 288, width: 25, height: 0, fill: cola });
+    tl.to(refill, { attr: { height: 613 }, duration: .045 }, .8)
+      .to(refill, { attr: { height: 144 }, duration: .131 }, .845);
+    flash(refill, .8, .99);
+    // Показываем горлышко из соседней позиции до опускания пробки.
+    const neck = clip('M1036 276H1180V347H1036Z');
+    copy(neck, 390);
+    tl.fromTo(neck, { opacity: 0 }, { opacity: 1, duration: .015 }, .794);
+    const die = add(layer, 'g');
+    copy(clip('M1045 208H1200V277H1045Z', die));
+    const cap = add(layer, 'g');
+    copy(clip('M1052 287H1170V325H1052Z', cap));
+    tl.fromTo(cap, { y: -30, opacity: 0 }, { opacity: 1, duration: .04 }, .765)
+      .to(die, { y: 29, duration: .083, ease: 'power2.inOut' }, .805)
+      .to(cap, { y: 0, duration: .083, ease: 'power2.inOut' }, .805)
+      .to(neck, { opacity: 0, duration: .02 }, .875)
+      .to(die, { y: 0, duration: .085, ease: 'power1.inOut' }, .9);
+    flow('M209 904H1230', 29, '#ffcf87', .56, .78);
+    return [[.1,'Дозатор'], [.6,'Наполнение'], [.79,'Конвейер'], [.92,'Укупорка'], [1.1,'Готовая бутылка']];
   }
 
   function animateChapters() {
@@ -443,26 +642,7 @@
   function animateWell(wide) {
     const diagram = document.querySelector('.well__diagram');
     const track = document.querySelector(wide ? '.well__grid' : '.well__diagram-wrap');
-    // Доступная длина скролла заканчивается ровно при отпускании схемы.
-    const path = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: {
-        trigger: track, start: () => 'top ' + getComputedStyle(diagram).top,
-        end: () => '+=' + (track.offsetHeight - diagram.offsetHeight), scrub: true
-      }
-    });
-    path.from('.draw-line', { strokeDashoffset: 320, duration: .12 }, 0)
-      .from('#wellPulse', { attr: { r: 4 }, opacity: 0, duration: .1 }, .04)
-      .to('#wellPulse', { attr: { r: 32 }, opacity: 0, duration: .21 }, .14)
-      .to('#wellDrop', { opacity: 1, duration: .06 }, .07)
-      .to('#wellDrop', { y: -335, duration: .42 }, .13)
-      .from('#wellFlow', { strokeDashoffset: 335, duration: .42 }, .13)
-      .to('#wellDrop', { opacity: 0, duration: .04 }, .53)
-      .from('#wellRiseRect', { attr: { y: 21, height: 0 }, duration: .29 }, .55)
-      .fromTo('#wellBubbles', { y: 26 }, { y: -74, duration: .33 }, .55)
-      .to('#wellBubbles', { opacity: 0, duration: .08 }, .82)
-      .from('#wellLabel', { opacity: 0, duration: .08 }, .8)
-      .to('#wellFlow', { opacity: .45, duration: .16 }, .84);
+    return cutaway(diagram, track, 'well-rise', aquifer);
   }
 
   /* ---------- FORMATS: ПЭТ tab-switcher ---------- */
