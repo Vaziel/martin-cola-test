@@ -181,12 +181,21 @@
       window.addEventListener(type, () => { dragging = false; }, { signal: events.signal });
     }
 
-    const hero = gsap.timeline({
+    // На телефоне бутылка идёт после текста. Сначала показываем этикетку целиком.
+    gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: '.hero__media', start: 'clamp(top 12%)',
+        endTrigger: '#hero', end: 'bottom top', scrub: true
+      }
+    })
+      .to(orbit, { turn: 106, duration: 1, onUpdate: drawOrbit }, 0)
+      .to('.bottle model-viewer', { scale: .86, transformOrigin: '50% 48%', duration: 1 }, 0);
+
+    gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
-    });
-    hero.to(orbit, { turn: 106, duration: 1, onUpdate: drawOrbit }, 0)
-      .to('.bottle model-viewer', { scale: .86, transformOrigin: '50% 48%', duration: 1 }, 0)
+    })
       .to('.hero__seam', { scaleX: 1, duration: .44 }, .02)
       .to('.hero__seam', { opacity: 0, duration: .38 }, .61)
       .to('.hero__copy', { yPercent: -9, opacity: .1, duration: .53 }, .35)
