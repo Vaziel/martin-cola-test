@@ -135,9 +135,11 @@
       const well = document.querySelector('#well');
       history.classList.remove('heritage--flat');
       well.classList.add('well--animated');
+      const clearHero = animateHeroExit(history);
       const clearHistory = animateHistory(history);
       const clearWell = animateWell(wide);
       return () => {
+        clearHero();
         clearHistory();
         clearWell();
         history.classList.add('heritage--flat');
@@ -152,6 +154,7 @@
     const events = new AbortController();
     const mv = document.querySelector('model-viewer');
     /* ---------- HERO intro timeline ---------- */
+    gsap.set('.bottle', { xPercent: -50, x: 0 });
     const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
     heroTl
       .from('.bottle', { opacity: 0, scale: 0.9, duration: 1.5, ease: 'power2.out' }, 0)
@@ -159,48 +162,10 @@
       .from('.hero__sub', { y: 26, opacity: 0, duration: .8 }, 0.7)
       .from('.hero__meta .row', { y: 18, opacity: 0, duration: .6, stagger: 0.1 }, 0.8)
       .from('.hero__corner-tr', { y: 20, opacity: 0, duration: 1 }, 0.6)
-      .from('.hero__medal', { opacity: 0, scale: 0.7, rotate: -8, duration: 1.2, ease: 'back.out(1.4)' }, 0.9)
+      .from('.hero__medal img', { opacity: 0, duration: 1.2 }, 0.9)
+      .from('.hero__medal', { scale: 0.7, rotate: -8, duration: 1.2, ease: 'back.out(1.4)' }, 0.9)
       .from('.hero__medal-cap', { opacity: 0, y: 12, duration: .7 }, 1.3)
-      .from('.hero__scrollcue', { opacity: 0, duration: .6 }, 1.1);
-
-    // Вступление и прокрутка двигают разные слои, включая быстрый старт со ссылок.
-    const orbit = { turn: 0 };
-    let azimuth = 12, elevation = 86, dragging = false;
-    const drawOrbit = () => {
-      if (!mv || dragging) return;
-      mv.cameraOrbit = (azimuth + orbit.turn) + 'deg ' + elevation + 'deg 100%';
-    };
-    mv?.addEventListener('camera-change', event => {
-      if (event.detail.source !== 'user-interaction') return;
-      const { theta, phi } = mv.getCameraOrbit();
-      azimuth = theta * 180 / Math.PI - orbit.turn;
-      elevation = phi * 180 / Math.PI;
-    }, { signal: events.signal });
-    mv?.addEventListener('pointerdown', () => { dragging = true; }, { signal: events.signal });
-    for (const type of ['pointerup', 'pointercancel']) {
-      window.addEventListener(type, () => { dragging = false; }, { signal: events.signal });
-    }
-
-    // На телефоне бутылка идёт после текста. Сначала показываем этикетку целиком.
-    gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: {
-        trigger: '.hero__media', start: 'clamp(top 12%)',
-        endTrigger: '#hero', end: 'bottom top', scrub: true
-      }
-    })
-      .to(orbit, { turn: 106, duration: 1, onUpdate: drawOrbit }, 0)
-      .to('.bottle model-viewer', { scale: .86, transformOrigin: '50% 48%', duration: 1 }, 0);
-
-    gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
-    })
-      .to('.hero__seam', { scaleX: 1, duration: .44 }, .02)
-      .to('.hero__seam', { opacity: 0, duration: .38 }, .61)
-      .to('.hero__copy', { yPercent: -9, opacity: .1, duration: .53 }, .35)
-      .to('.hero__media .stage', { opacity: .15, duration: .7 }, .18)
-      .to('.hero__media', { opacity: 0, duration: .42 }, .55);
+      .from('.hero__scrollcue span', { opacity: 0, duration: .6 }, 1.1);
 
     if (mv) {
       /* ---------- Hover-wobble на бутылке (через bbox-проверку) ---------- */
@@ -225,7 +190,7 @@
           });
         });
         heroSec.addEventListener('mousemove', (e) => {
-          const r = bottle.getBoundingClientRect();
+          const r = mv.getBoundingClientRect();
           // суженный hit-box по центру (60% ширины, 70% высоты) — реальный силуэт бутылки
           const padX = r.width * 0.20;
           const padY = r.height * 0.15;
@@ -251,7 +216,6 @@
     animateChapters();
     return () => {
       events.abort();
-      mv?.setAttribute('camera-orbit', '12deg 86deg 100%');
     };
   }
 
@@ -579,6 +543,98 @@
     });
   }
 
+  function animateHeroExit(history) {
+    const events = new AbortController();
+    const hero = document.querySelector('#hero');
+    const media = hero.querySelector('.hero__media');
+    const bottle = hero.querySelector('.bottle');
+    const mv = bottle.querySelector('model-viewer');
+    const pin = history.querySelector('.heritage__pin');
+    const pairs = history.querySelectorAll('.hstep--0 .hstep__num-i > span');
+
+    // Вступление и прокрутка двигают разные слои, включая быстрый старт со ссылок.
+    const orbit = { turn: 0 };
+    let azimuth = 12, elevation = 86, dragging = false;
+    const drawOrbit = () => {
+      if (dragging) return;
+      mv.cameraOrbit = (azimuth + orbit.turn) + 'deg ' + elevation + 'deg 100%';
+    };
+    mv.addEventListener('camera-change', event => {
+      if (event.detail.source !== 'user-interaction') return;
+      const { theta, phi } = mv.getCameraOrbit();
+      azimuth = theta * 180 / Math.PI - orbit.turn;
+      elevation = phi * 180 / Math.PI;
+    }, { signal: events.signal });
+    mv.addEventListener('pointerdown', () => { dragging = true; }, { signal: events.signal });
+    for (const type of ['pointerup', 'pointercancel']) {
+      window.addEventListener(type, () => { dragging = false; }, { signal: events.signal });
+    }
+
+    // На узком экране дождёмся, пока в кадр войдёт вся бутылка.
+    const start = () => Math.max(0, media.offsetTop - innerHeight * .12);
+    const distance = () => hero.offsetHeight - start();
+    const centerX = () => hero.clientWidth / 2 - bottle.offsetLeft;
+    const centerY = () => pin.offsetHeight * .52 - (media.offsetTop - start() + bottle.offsetTop + bottle.offsetHeight / 2);
+    const bottleHeight = () => Math.min(pin.offsetHeight * .76, hero.clientWidth * 1.08);
+    const size = () => bottleHeight() / bottle.offsetHeight;
+    // Между парами оставляем место под наклонённую этикетку.
+    const halfGap = () => Math.max(hero.clientWidth * .12, bottleHeight() * .17);
+    const pairWidth = () => Math.min(hero.clientWidth * .44 - halfGap(), pin.offsetHeight * .66);
+
+    // Считаем от неподвижной сетки, даже если браузер выделил цифры в отдельный слой.
+    function pairCenter(el, axis) {
+      let value = (axis === 'x' ? el.offsetWidth : el.offsetHeight) / 2;
+      for (let node = el; node && node !== pin; node = node.offsetParent) {
+        value += axis === 'x' ? node.offsetLeft : node.offsetTop;
+      }
+      return value;
+    }
+
+    // У обоих экранов одна система координат только на время перехода.
+    gsap.set(hero, { overflowX: 'clip', overflowY: 'visible' });
+    gsap.set(media, { pointerEvents: 'none' });
+    gsap.set(mv, { pointerEvents: 'auto' });
+    const tl = gsap.timeline({
+      defaults: { ease: 'power2.inOut' },
+      scrollTrigger: {
+        trigger: hero, start: () => 'top+=' + start() + ' top', end: 'bottom top',
+        scrub: true, invalidateOnRefresh: true
+      }
+    });
+    tl.to(media, { y: distance, duration: 1, ease: 'none' }, 0)
+      .fromTo(pin, { y: () => -distance() }, { y: 0, duration: 1, ease: 'none' }, 0)
+      .to('.hero__copy, .hero__scrollcue', { opacity: 0, duration: .27, ease: 'power1.out' }, 0)
+      .set('.hero__copy .left, .hero__meta .row span', { pointerEvents: 'none' }, .27)
+      .to('.hero__medal', { autoAlpha: 0, duration: .16, ease: 'power1.out' }, 0)
+      .to('.hero__media .stage, .hero__media .floor, .hero__media .grain', { opacity: 0, duration: .32 }, 0)
+      .fromTo(pin, { opacity: 0 }, { opacity: 1, duration: .25 }, .19)
+      .to(mv, { x: centerX, y: centerY, scale: size, rotation: -11, duration: .46 }, 0)
+      .to(orbit, { turn: -28, duration: .45, onUpdate: drawOrbit }, 0)
+      .to(orbit, { turn: 106, duration: .46, onUpdate: drawOrbit }, .45)
+      .fromTo(pairs, { xPercent: i => i ? -25 : 25 },
+        { xPercent: 0, duration: .26, ease: 'power2.out' }, .19)
+      .to(mv, { y: () => centerY() - pin.offsetHeight * .045, duration: .18 }, .46)
+      .to(mv, { y: () => centerY() + pin.offsetHeight * .12, duration: .26 }, .64)
+      .to(mv, {
+        x: () => centerX() + hero.clientWidth * .55 + bottleHeight() * .55,
+        rotation: 38, scale: () => size() * 1.2, duration: .42, ease: 'power1.inOut'
+      }, .48)
+      .set(mv, { autoAlpha: 0 }, .91)
+      .fromTo(pairs, {
+        x: (i, el) => hero.clientWidth / 2 + (i ? 1 : -1) *
+          (pairWidth() / 2 + halfGap()) - pairCenter(el, 'x'),
+        y: (_, el) => pin.offsetHeight * .52 - pairCenter(el, 'y'),
+        scale: (_, el) => pairWidth() / el.offsetWidth
+      }, { x: 0, y: 0, scale: 1, duration: .32 }, .56)
+      .fromTo('.hstep--0 .hstep__txt', { y: 36, opacity: 0 },
+        { y: 0, opacity: 1, duration: .16, ease: 'power2.out' }, .84);
+
+    return () => {
+      events.abort();
+      mv.setAttribute('camera-orbit', '12deg 86deg 100%');
+    };
+  }
+
   function animateHistory(history) {
     const steps = gsap.utils.toArray('.hstep', history);
     const current = history.querySelector('.hp-cur');
@@ -605,6 +661,8 @@
     }
 
     select(0);
+    gsap.set('.hp-fill', { scaleX: 1 / steps.length });
+    gsap.set('.heritage__ruler i', { scaleX: 0 });
     gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
@@ -612,12 +670,7 @@
         onUpdate: ({ progress }) => select(Math.round(progress * count))
       }
     })
-      .fromTo('.hp-fill', { scaleX: 1 / steps.length }, { scaleX: 1 }, 0)
-      .fromTo('.heritage__ruler i', { scaleX: 0 }, { scaleX: 1 }, 0);
-    gsap.from('.heritage__steps', {
-      yPercent: -12, opacity: .32, ease: 'none',
-      scrollTrigger: { trigger: history, start: 'top 83%', end: 'top 14%', scrub: true }
-    });
+      .to('.hp-fill, .heritage__ruler i', { scaleX: 1 }, 0);
     gsap.to('.heritage__pin', {
       opacity: 0, ease: 'none', immediateRender: false,
       scrollTrigger: { trigger: history, start: 'bottom 80%', end: 'bottom 18%', scrub: true }

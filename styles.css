@@ -652,18 +652,6 @@ p.long { color: var(--ink-2); }
 .hero__meta .row { display: flex; justify-content: flex-end; gap: 18px; }
 .hero__meta .row span:first-child { opacity: .5; }
 
-.hero__seam {
-  position: absolute;
-  z-index: 3;
-  bottom: 0;
-  left: var(--gut);
-  right: var(--gut);
-  height: 2px;
-  background: linear-gradient(90deg, #ba0c2f00, #ef143a 42%, #ffc99a 56%, #ef143a 70%, #ba0c2f00);
-  transform: scaleX(0);
-  transform-origin: 56% center;
-  box-shadow: 0 0 20px #ba0c2f80;
-}
 .hero__scrollcue {
   position: absolute;
   left: var(--gut);
@@ -790,6 +778,7 @@ p.long { color: var(--ink-2); }
   padding: 0;
 }
 .heritage__pin {
+  background: inherit;
   height: 100svh;
   position: sticky;
   top: 0;
@@ -877,7 +866,8 @@ p.long { color: var(--ink-2); }
   background: #ff465f;
   box-shadow: 0 0 12px #ee153a;
 }
-.heritage:not(.heritage--flat) .hstep__num { clip-path: inset(-6% -4%); }
+.hstep--0 .hstep__num-i > span { display: inline-block; }
+.heritage:not(.heritage--flat) .hstep:not(.hstep--0) .hstep__num { clip-path: inset(-6% -4%); }
 .heritage:not(.heritage--flat) .hstep { padding-top: 54px; opacity: 0; }
 .heritage:not(.heritage--flat) .hstep.is-current { opacity: 1; }
 .heritage .hstep__label { color: #ff5669; }
