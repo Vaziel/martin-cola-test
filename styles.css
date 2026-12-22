@@ -1026,6 +1026,9 @@ p.long { color: var(--ink-2); }
   height: calc(100% - 36px);
   mix-blend-mode: lighten;
 }
+/* Свет внутри стекла сохраняет фактуру и блики исходного кадра. */
+.cutaway-plate > :is(path, rect, use, .cutaway-liquid) { mix-blend-mode: screen; }
+.cutaway-folds { mix-blend-mode: multiply; }
 .cutaway-note {
   position: absolute;
   inset: auto 0 0;

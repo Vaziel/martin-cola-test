@@ -249,7 +249,7 @@
   // Один отсчёт 0…1 для всех слоёв. При смене media query остаётся исходный кадр.
   function cutaway(box, track, id, build, sticky = box) {
     const svg = box.querySelector('.cutaway');
-    const plate = svg.querySelector('image');
+    const plate = svg.querySelector('.cutaway-plate');
     const note = box.querySelector('.cutaway-note span');
     const original = note.textContent;
     const tl = gsap.timeline({
@@ -397,14 +397,14 @@
   function blending({ tl, add, layer, clip, gradient, flow, fill, fizz }) {
     const chamber = clip('M589 420Q592 357 657 352V575Q595 561 589 510ZM701 353H1210V579H701ZM1245 352Q1320 367 1323 433V486Q1311 557 1245 578Z');
     const dry = gradient([[0,'#26201d'],[.06,'#4e4844'],[.17,'#24201e'],[.63,'#221e1b'],[.91,'#302a28'],[1,'#554b46']]);
-    const syrup = gradient([[0,'#2b0a07'],[.54,'#49130c'],[1,'#30110a',.85]]);
+    const syrup = gradient([[0,'#8d2106'],[.2,'#580808'],[.55,'#360006'],[.88,'#5e0504'],[1,'#a72a05']]);
     const quiet = add(chamber, 'rect', { x: 585, y: 404, width: 732, height: 174, fill: syrup });
     tl.to(quiet, { opacity: 0, duration: .2 }, .55);
     fill(chamber, 586, 733, 403, 581, .21, .62, dry, 9);
     const outlet = add(layer, 'rect', { x: 1322, y: 442, width: 199, height: 40, fill: dry });
     tl.to(outlet, { attr: { x: 1521, width: 0 }, duration: .17 }, .79);
-    flow('M71 366H324C404 366 424 451 555 449', 52, '#ff5a51', 0, .27);
-    flow('M71 562H322C415 562 458 478 554 469', 46, '#d6f1ff', 0, .27);
+    flow('M71 366H324C404 366 424 451 555 449', 52, '#ff4729', 0, .27);
+    flow('M71 562H322C415 562 458 478 554 469', 46, '#49efff', 0, .27);
     flow('M456 463Q548 446 645 457', 48, '#f68565', .16, .36);
     flow('M797 681H906Q940 681 940 646V564', 16, '#fffbea', .44, .63);
     for (const side of [-1, 1]) fizz(chamber, 934, 563, side * 92, 153, .57, .98, 22);
@@ -418,12 +418,12 @@
     fill(pipe, 521, 81, 319, 1116, .17, .87, glass, 7);
     const bed = clip('M194 1098H923L907 1168H203Z');
     for (const x of [279, 841]) {
-      const gleam = gradient([[0,'#e5f9ff',.85],[.5,'#acd4e8',.32],[1,'#94bacf',0]], true);
+      const gleam = gradient([[0,'#82ffff',.85],[.5,'#12dafa',.32],[1,'#00bfe8',0]], true);
       const glow = add(bed, 'ellipse', { cx: x, cy: 1133, rx: 180, ry: 69, fill: gleam });
       flash(glow, 0, .33);
       tl.to(glow, { x: x < 560 ? 211 : -211, duration: .31 }, 0);
     }
-    flow('M561 1112V318', 43, '#e5faff', .23, .94, pipe);
+    flow('M561 1112V318', 43, '#63faff', .23, .94, pipe);
     flow('M561 313V164Q561 123 609 123H700', 38, '#f4fcff', .81, 1);
     return [[.22,'Горизонт'], [.27,'Глина'], [.5,'Известняк'], [.56,'Песок'],
       [.69,'Почва'], [.88,'Подъём воды'], [1.1,'Скважина № 21051']];
@@ -440,10 +440,10 @@
       tl.to(stripe, { x: 161, duration: .09, repeat: 8 }, (732 - y) / 2100);
     }
     const pipe = 'M332 362V279Q332 176 437 176H1023Q1109 176 1109 267V309';
-    flow(pipe, 42, '#def8ff', .04, .39);
-    flow(pipe, 34, '#ccefff', .26, .63);
-    flow(pipe, 31, '#def8ff', .5, .87);
-    const water = gradient([[0,'#e2faff',.7],[.16,'#fff'],[.29,'#8899a0'],[.65,'#cfe5f1',.18],[.88,'#eefcff'],[1,'#9aa2a8']]);
+    flow(pipe, 42, '#63faff', .04, .39);
+    flow(pipe, 34, '#3fe3ff', .26, .63);
+    flow(pipe, 31, '#63faff', .5, .87);
+    const water = gradient([[0,'#e2faff',.7],[.16,'#fff'],[.29,'#009aca'],[.65,'#24dafa',.18],[.88,'#eefcff'],[1,'#16b3cf']]);
     const stream = add(layer, 'rect', { x: 1094, y: 368, width: 28, height: 0, fill: water });
     tl.to(stream, { attr: { height: 440 }, duration: .09 }, .34)
       .to(stream, { attr: { height: 135 }, duration: .51 }, .43);
@@ -453,7 +453,7 @@
 
   function filtration({ tl, add, layer, flow, flash, clip, gradient }) {
     flow('M77 501H354', 40, '#f9faf7', 0, .33);
-    const grit = gradient([[0,'#efc68d'],[.65,'#bc894d'],[1,'#65401e']], true);
+    const grit = gradient([[0,'#fffaca'],[.65,'#ffb11b'],[1,'#a44100']], true);
     for (let i = 0; i < 13; i++) {
       const start = i * .018;
       const y = 489 + (i * 17 % 33);
@@ -462,7 +462,7 @@
         .to(grain, { attr: { cx: 363 }, duration: .19 }, start)
         .to(grain, { attr: { cx: 427 + i * 23 % 57, cy: 425 + i * 67 % 150 }, duration: .1 }, start + .19);
     }
-    const wet = gradient([[0,'#defaff',.66],[.5,'#9dcbdf',.32],[1,'#809ab0',0]], true);
+    const wet = gradient([[0,'#defaff',.66],[.5,'#36e4ff',.32],[1,'#00badd',0]], true);
     for (const [x, start] of [[423,.18],[817,.5]]) {
       const folds = clip('M' + x + ' 410h344v180h-344Z');
       const front = add(folds, 'ellipse', { cx: x - 28, cy: 499, rx: 155, ry: 210, fill: wet });
@@ -478,7 +478,7 @@
   }
 
   function bottling({ tl, add, layer, clip, flow, copy, fill, flash, gradient, fizz }) {
-    const cola = gradient([[0,'#cb592b'],[.16,'#981e0d'],[.36,'#460702'],[.8,'#76170d'],[1,'#ff9c66']]);
+    const cola = gradient([[0,'#ff9037'],[.16,'#ec3505'],[.36,'#8c0f00'],[.8,'#b01b04'],[1,'#ffc259']]);
     // Пустое стекло берём из левой позиции того же кадра. Два налива разделены ходом ленты.
     function pour(parent, start, rise, end) {
       const inside = clip('M704 355H882V756H704Z', parent);
@@ -494,7 +494,7 @@
     flow('M221 119H792V254', 19, '#ffefe4', 0, .14);
 
     // Прежняя бутылка уходит вправо, новая занимает её место под прессом.
-    const conveyor = clip('M165 263H1421V772H165Z');
+    const conveyor = add(layer, 'g', { mask: 'url(#belt-window)' });
     add(conveyor, 'rect', { x: 165, y: 263, width: 1256, height: 509, fill: '#160f0b' });
     const belt = add(conveyor, 'g');
     for (const [x, dx] of [[414,-379],[414,0],[793,0],[1171,0]]) {

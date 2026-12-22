@@ -38,7 +38,7 @@
 <!-- Шрифты локальные: Google Fonts отдавал бы IP посетителя за границу (ст. 12 152-ФЗ). Снято 21.08.2026. -->
 <link rel="stylesheet" href="fonts.css">
 
-<link rel="stylesheet" href="styles.css?v=20261222-glass">
+<link rel="stylesheet" href="styles.css?v=20261222-color">
 <script>
   self.ModelViewerElement = self.ModelViewerElement || {};
   self.ModelViewerElement.dracoDecoderLocation = 'vendor/draco/';
@@ -239,7 +239,27 @@
       <div class="well__diagram-wrap">
       <div class="well__diagram">
         <svg class="cutaway" role="img" id="wellDiagram" viewBox="0 0 1122 1402" aria-label="Скважина № 21051. Вода поднимается с глубины 240 метров через глину, известняк, песок и почву внутри стальной трубы.">
-          <image id="plate-well" href="images/glass/well.webp" width="1122" height="1402"/>
+          <defs>
+            <linearGradient id="spring">
+              <stop offset="0" stop-color="#008ba9"/>
+              <stop offset="0.13" stop-color="#65efff"/>
+              <stop offset="0.39" stop-color="#009dcb"/>
+              <stop offset="0.76" stop-color="#003e67"/>
+              <stop offset="1" stop-color="#048caa"/>
+            </linearGradient>
+            <linearGradient id="pool" x2="0" y2="1">
+              <stop offset="0" stop-color="#62efff"/>
+              <stop offset="0.13" stop-color="#00acd4"/>
+              <stop offset="0.52" stop-color="#007fa6"/>
+              <stop offset="1" stop-color="#001933"/>
+            </linearGradient>
+          </defs>
+          <g id="plate-well" class="cutaway-plate">
+            <image href="images/glass/well.webp" width="1122" height="1402"/>
+            <path fill="url(#pool)" d="M190 1089Q340 1099 520 1091V1174Q373 1190 206 1154ZM601 1091Q776 1098 927 1088L914 1152Q754 1187 601 1175Z"/>
+            <path fill="url(#spring)" d="M528 320H595V1113H528Z"/>
+            <path fill="none" stroke="#38dff4" stroke-width="5" d="M528 320Q560 325 595 320"/>
+          </g>
         </svg>
         <div class="cutaway-labels" aria-hidden="true">
           <svg viewBox="0 0 1000 625" preserveAspectRatio="none">
@@ -342,7 +362,38 @@
           <div class="process__stage">
           <div class="photo">
             <svg class="cutaway" role="img" id="proc-svg-1" viewBox="0 0 1586 992" aria-label="Погружной насос подаёт воду по закрытой трубе в накопительный резервуар.">
-              <image id="plate-pump" href="images/glass/pump.webp" width="1586" height="992"/>
+              <defs>
+                <linearGradient id="supply" x2="0" y2="1">
+                  <stop offset="0" stop-color="#3bdcef"/>
+                  <stop offset=".06" stop-color="#007da4"/>
+                  <stop offset=".17" stop-color="#005877"/>
+                  <stop offset="1" stop-color="#12b1c7"/>
+                </linearGradient>
+                <linearGradient id="tank-water" x2="0" y2="1">
+                  <stop offset="0" stop-color="#55edff"/>
+                  <stop offset="0.09" stop-color="#0699c3"/>
+                  <stop offset="0.43" stop-color="#006996"/>
+                  <stop offset="0.78" stop-color="#004b79"/>
+                  <stop offset="1" stop-color="#16b4ca"/>
+                </linearGradient>
+                <linearGradient id="refraction">
+                  <stop offset="0" stop-color="#005d8f"/>
+                  <stop offset="0.1" stop-color="#40dafa"/>
+                  <stop offset="0.28" stop-color="#008db3"/>
+                  <stop offset="0.72" stop-color="#00253f"/>
+                  <stop offset="0.91" stop-color="#009ebf"/>
+                  <stop offset="1" stop-color="#7ff7ff"/>
+                </linearGradient>
+              </defs>
+              <g id="plate-pump" class="cutaway-plate">
+                <image href="images/glass/pump.webp" width="1586" height="992"/>
+                <path fill="none" stroke="url(#supply)" stroke-width="34" d="M332 360V279Q332 176 437 176H1023Q1109 176 1109 267V309"/>
+                <rect x="263" y="498" width="137" height="262" fill="url(#refraction)" opacity=".7"/>
+                <g fill="url(#tank-water)" class="cutaway-liquid">
+                  <path id="water-level" d="M849 503H1358V713Q1358 802 1272 802H940Q849 802 849 713Z"/>
+                  <use href="#water-level" fill="url(#refraction)" opacity=".34"/>
+                </g>
+              </g>
             </svg>
             <div class="cutaway-labels" aria-hidden="true">
               <svg viewBox="0 0 1000 625" preserveAspectRatio="none">
@@ -371,7 +422,27 @@
           <div class="process__stage">
           <div class="photo">
             <svg class="cutaway" role="img" id="proc-svg-2" viewBox="0 0 1585 992" aria-label="Два картриджа задерживают частицы взвеси, пропуская воду с растворёнными минералами.">
-              <image id="plate-filter" href="images/glass/filter.webp" width="1585" height="992"/>
+              <defs>
+                <linearGradient id="sediment">
+                  <stop offset="0" stop-color="#e87920"/>
+                  <stop offset="0.55" stop-color="#ffc664"/>
+                  <stop offset="1" stop-color="#ffebbf"/>
+                </linearGradient>
+                <linearGradient id="clean">
+                  <stop offset="0" stop-color="#b4f7f7"/>
+                  <stop offset="0.58" stop-color="#42d9ed"/>
+                  <stop offset="1" stop-color="#00a1ca"/>
+                </linearGradient>
+              </defs>
+              <g id="plate-filter" class="cutaway-plate">
+                <image href="images/glass/filter.webp" width="1585" height="992"/>
+                <path fill="#ac5310" d="M77 478H302Q306 412 369 389V604Q317 589 302 518H77Z"/>
+                <path fill="#00afcd" d="M1216 395Q1270 408 1282 477H1510V519H1282Q1272 588 1216 604Z"/>
+                <g class="cutaway-folds">
+                  <path fill="url(#sediment)" d="M424 399H767V597H424Z"/>
+                  <path fill="url(#clean)" d="M816 399H1159V597H816Z"/>
+                </g>
+              </g>
             </svg>
             <div class="cutaway-labels" aria-hidden="true">
               <svg viewBox="0 0 1000 625" preserveAspectRatio="none">
@@ -402,7 +473,35 @@
           <div class="process__stage">
           <div class="photo">
             <svg class="cutaway" role="img" id="proc-svg-3" viewBox="0 0 1586 992" aria-label="Сироп и вода соединяются слева. Углекислый газ поступает в сатуратор снизу. Готовый купаж выходит справа.">
-              <image id="plate-blend" href="images/glass/blend.webp" width="1586" height="992"/>
+              <defs>
+                <linearGradient id="cola-body" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fe992e"/>
+                  <stop offset="0.09" stop-color="#9a1707"/>
+                  <stop offset="0.34" stop-color="#360007"/>
+                  <stop offset="0.65" stop-color="#210005"/>
+                  <stop offset="0.89" stop-color="#710809"/>
+                  <stop offset="1" stop-color="#eb4c06"/>
+                </linearGradient>
+                <linearGradient id="cordial" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ff540f"/>
+                  <stop offset="0.45" stop-color="#81000d"/>
+                  <stop offset="1" stop-color="#ef0111"/>
+                </linearGradient>
+                <linearGradient id="mix-water" x2="0" y2="1">
+                  <stop offset="0" stop-color="#008ba9"/>
+                  <stop offset="0.13" stop-color="#65efff"/>
+                  <stop offset="0.39" stop-color="#009dcb"/>
+                  <stop offset="0.76" stop-color="#003e67"/>
+                  <stop offset="1" stop-color="#048caa"/>
+                </linearGradient>
+              </defs>
+              <g id="plate-blend" class="cutaway-plate">
+                <image href="images/glass/blend.webp" width="1586" height="992"/>
+                <path fill="url(#cordial)" d="M69 349H301V399H69ZM348 350C458 351 451 442 592 414V473C473 466 467 466 428 436Q393 393 348 393Z"/>
+                <path fill="url(#mix-water)" d="M69 537H301V583H69ZM347 538C462 538 400 464 516 464Q462 475 450 515Q420 581 347 583Z"/>
+                <path fill="url(#cola-body)" d="M589 420L656 403V575Q595 561 589 510ZM702 404H1209V579H702ZM1247 404H1316L1323 433V486Q1311 557 1247 578Z"/>
+                <path fill="url(#cola-body)" d="M1321 443H1521V483H1321Z"/>
+              </g>
             </svg>
             <div class="cutaway-labels" aria-hidden="true">
               <svg viewBox="0 0 1000 625" preserveAspectRatio="none">
@@ -433,7 +532,41 @@
           <div class="process__stage">
           <div class="photo">
             <svg class="cutaway" role="img" id="proc-svg-4" viewBox="0 0 1586 992" aria-label="На конвейере слева направо — пустая стеклянная бутылка, розлив через дозатор и укупорка.">
-              <image id="plate-bottling" href="images/glass/bottling.webp" width="1586" height="992"/>
+              <defs>
+                <linearGradient id="belt-edges">
+                  <stop offset="0" stop-color="black"/>
+                  <stop offset=".13" stop-color="white"/>
+                  <stop offset=".87" stop-color="white"/>
+                  <stop offset="1" stop-color="black"/>
+                </linearGradient>
+                <mask id="belt-window" maskUnits="userSpaceOnUse" x="165" y="263" width="1256" height="509">
+                  <rect x="165" y="263" width="1256" height="509" fill="url(#belt-edges)"/>
+                </mask>
+                <linearGradient id="bottle-glass">
+                  <stop offset="0" stop-color="#ff7022"/>
+                  <stop offset="0.12" stop-color="#b31b08"/>
+                  <stop offset="0.35" stop-color="#520003"/>
+                  <stop offset="0.58" stop-color="#200003"/>
+                  <stop offset="0.81" stop-color="#620007"/>
+                  <stop offset="1" stop-color="#ff5a05"/>
+                </linearGradient>
+                <linearGradient id="caramel" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffab42"/>
+                  <stop offset="0.06" stop-color="#cb3909"/>
+                  <stop offset="0.24" stop-color="#3a0004"/>
+                  <stop offset="0.65" stop-color="#0c0000"/>
+                  <stop offset="0.9" stop-color="#4b0600"/>
+                  <stop offset="1" stop-color="#f34908"/>
+                </linearGradient>
+              </defs>
+              <g id="plate-bottling" class="cutaway-plate">
+                <image href="images/glass/bottling.webp" width="1586" height="992"/>
+                <g id="bottle-color" class="cutaway-liquid" fill="url(#bottle-glass)">
+                  <path id="bottle-liquid" d="M752 394H834C872 472 858 502 850 590C845 656 867 698 855 750Q794 742 731 750C718 691 750 636 734 552Q717 473 752 394Z"/>
+                  <use href="#bottle-liquid" fill="url(#caramel)" opacity=".75"/>
+                </g>
+                <use href="#bottle-color" x="378"/>
+              </g>
             </svg>
             <div class="cutaway-labels" aria-hidden="true">
               <svg viewBox="0 0 1000 625" preserveAspectRatio="none">
@@ -863,7 +996,7 @@
 
 <script src="vendor/gsap-3.13.0.min.js"></script>
 <script src="vendor/ScrollTrigger-3.13.0.min.js"></script>
-<script src="app.js?v=20261222-glass"></script>
+<script src="app.js?v=20261222-color"></script>
 
 <!-- Structured data: Organization + LocalBusiness + Products -->
 <script type="application/ld+json">
