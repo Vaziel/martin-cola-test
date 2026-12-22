@@ -44,7 +44,9 @@
     const steps = document.querySelectorAll('.process__step');
     if (!progress || !steps.length) return;
     const items = progress.querySelectorAll('.process__progress-item');
+    let active = -1;
     const tick = () => {
+      if (innerWidth <= 900) return;
       let bestIdx = -1, bestDist = Infinity;
       const mid = window.innerHeight * 0.5;
       steps.forEach((s, i) => {
@@ -55,9 +57,12 @@
           if (d < bestDist) { bestDist = d; bestIdx = i; }
         }
       });
-      if (bestIdx >= 0) items.forEach((it, i) => it.classList.toggle('is-active', i === bestIdx));
+      if (bestIdx < 0 || active === bestIdx) return;
+      active = bestIdx;
+      items.forEach((it, i) => it.classList.toggle('is-active', i === bestIdx));
     };
     window.addEventListener('scroll', tick, { passive: true });
+    window.addEventListener('resize', tick);
     tick();
   })();
 
@@ -119,6 +124,7 @@
 
   if (hasGSAP) {
     const media = gsap.matchMedia();
+    media.add('(prefers-reduced-motion: no-preference) and (min-height: 540px)', animateProcess);
     media.add('(prefers-reduced-motion: no-preference)', initMotion);
     media.add({
       wide: '(min-width: 901px)',
@@ -156,39 +162,6 @@
       .from('.hero__medal-cap', { opacity: 0, y: 12, duration: .7 }, 1.3)
       .from('.hero__scrollcue', { opacity: 0, duration: .6 }, 1.1);
 
-    /* ---------- Reveal on scroll ---------- */
-    const inGroup = (el) => el.closest(
-      '.formats__grid, .tasting__quotes, .press__quotes, .partners__grid, .logistics'
-    );
-
-    gsap.utils.toArray('.reveal').forEach(el => {
-      if (inGroup(el) || el.closest('#well')) return;
-      gsap.from(el, {
-        y: 72, opacity: 0, duration: 1, ease: 'power3.out',
-        scrollTrigger: { trigger: el, start: 'top 88%' }
-      });
-    });
-
-    gsap.utils.toArray('.reveal-img').forEach(el => {
-      gsap.from(el, {
-        y: 60, opacity: 0, scale: 1.06, duration: 1.2, ease: 'power3.out',
-        scrollTrigger: { trigger: el, start: 'top 90%' }
-      });
-    });
-
-    /* ---------- Staggered card groups ---------- */
-    [['.formats__grid', '.format-card'],
-     ['.press__quotes', '.press__quote'],
-     ['.partners__grid', '.track'],
-     ['.logistics', '.logistics__item']].forEach(([wrapSel, itemSel]) => {
-      const wrap = document.querySelector(wrapSel);
-      if (!wrap) return;
-      gsap.from(wrap.querySelectorAll(itemSel), {
-        y: 64, opacity: 0, duration: .9, ease: 'power3.out', stagger: 0.14,
-        scrollTrigger: { trigger: wrap, start: 'top 82%' }
-      });
-    });
-
     // Вступление и прокрутка двигают разные слои, включая быстрый старт со ссылок.
     const orbit = { turn: 0 };
     let azimuth = 12, elevation = 86, dragging = false;
@@ -218,13 +191,6 @@
       .to('.hero__copy', { yPercent: -9, opacity: .1, duration: .53 }, .35)
       .to('.hero__media .stage', { opacity: .15, duration: .7 }, .18)
       .to('.hero__media', { opacity: 0, duration: .42 }, .55);
-
-    gsap.utils.toArray('.h-section:not(.reveal)').forEach(el => {
-      gsap.fromTo(el, { y: 34 }, {
-        y: -34, ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 1 }
-      });
-    });
 
     if (mv) {
       /* ---------- Hover-wobble на бутылке (через bbox-проверку) ---------- */
@@ -272,7 +238,7 @@
       .from('.well__diagram, .well__copy', { opacity: .15, duration: .55 }, .45)
       .from('.well__guide', { scaleY: 0, transformOrigin: '50% 0%', ease: 'none', duration: .65 }, 0);
 
-    animateProcess();
+    animateChapters();
     return () => {
       events.abort();
       mv?.setAttribute('camera-orbit', '12deg 86deg 100%');
@@ -280,218 +246,149 @@
   }
 
   function animateProcess() {
-    /* ---------- PROCESS: SVG animations ---------- */
-
-    // 01 Извлечение — капли поднимаются по трубе, резервуар наполняется
-    const proc1 = document.querySelector('#proc-svg-1');
-    if (proc1) {
-      const drops = proc1.querySelectorAll('#proc1-drops circle');
-      const tankFill = proc1.querySelector('#proc1-tank-fill');
-      const flow = proc1.querySelector('#proc1-flow');
-
-      // Циклический поток-дашоффсет (фон, идёт всегда)
-      gsap.to(flow, { strokeDashoffset: -120, duration: 2.4, repeat: -1, ease: 'none' });
-
-      // Капли поднимаются с задержкой stagger
-      drops.forEach((d, i) => {
-        gsap.fromTo(d,
-          { attr: { cy: 266 }, opacity: 0 },
-          {
-            attr: { cy: 48 },
-            opacity: 1,
-            duration: 1.8,
-            ease: 'none',
-            repeat: -1,
-            delay: i * 0.36,
-            repeatDelay: 1.2,
-            onUpdate: function() {
-              // плавно гасим у вершины
-              const cy = parseFloat(d.getAttribute('cy'));
-              if (cy < 80) d.setAttribute('opacity', String((cy - 48) / 32 * 0.9));
-              else d.setAttribute('opacity', '0.9');
-            }
-          }
-        );
-      });
-
-      // Резервуар наполняется по скроллу (clipPath rect высота)
-      gsap.fromTo(tankFill,
-        { attr: { y: 68, height: 0 } },
-        {
-          attr: { y: 14, height: 54 },
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.process__step[data-step="1"]',
-            start: 'top 80%',
-            end: 'bottom 40%',
-            scrub: 1
-          }
+    const section = document.querySelector('#process');
+    section.classList.add('process--moving');
+    const steps = gsap.utils.toArray('.process__step', section);
+    const builders = [extraction, filtration, blending, bottling];
+    steps.forEach((step, i) => {
+      const stage = step.querySelector('.process__stage');
+      // Весь рабочий ход приходится на видимую неподвижную схему.
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          id: 'machine-' + (i + 1), trigger: step, scrub: true,
+          start: () => 'top ' + getComputedStyle(stage).top,
+          end: () => '+=' + (step.offsetHeight - stage.offsetHeight)
         }
-      );
-    }
-
-    // 02 Фильтрация — частицы идут к фильтру, гаснут на мембране, чистый поток на выходе
-    const proc2 = document.querySelector('#proc-svg-2');
-    if (proc2) {
-      const particles = proc2.querySelectorAll('#proc2-particles circle');
-      const flowIn = proc2.querySelector('#proc2-flow-in');
-      const flowOut = proc2.querySelector('#proc2-flow-out');
-
-      // Циклические потоки-дашоффсеты
-      gsap.to(flowIn, { strokeDashoffset: 140, duration: 3.2, repeat: -1, ease: 'none' });
-      gsap.to(flowOut, { strokeDashoffset: -140, duration: 2.4, repeat: -1, ease: 'none' });
-
-      // Частицы движутся слева к корпусу и исчезают на мембране (x=140)
-      particles.forEach((p, i) => {
-        gsap.fromTo(p,
-          { attr: { cx: 0 }, opacity: 0 },
-          {
-            attr: { cx: 140 },
-            opacity: 0.9,
-            duration: 2.2,
-            ease: 'none',
-            repeat: -1,
-            delay: i * 0.4,
-            repeatDelay: 0.6,
-            onUpdate: function() {
-              const cx = parseFloat(p.getAttribute('cx'));
-              // gentle vertical jitter via cy
-              p.setAttribute('cy', String(140 + Math.sin(cx / 7) * 8));
-              // вход — fade in 0→30, плато 30→120, fade out 120→140 (на мембране)
-              if (cx < 30) p.setAttribute('opacity', String(cx / 30 * 0.9));
-              else if (cx > 120) p.setAttribute('opacity', String((140 - cx) / 20 * 0.9));
-              else p.setAttribute('opacity', '0.9');
-            }
-          }
-        );
       });
-    }
+      tl.from(stage.querySelector('.process__meter'), { scaleX: 0, duration: 1 }, 0);
+      builders[i](tl);
+    });
+    return () => section.classList.remove('process--moving');
+  }
 
-    // 03 Купаж и CO₂ — потоки сливаются, сатуратор наполняется, пузыри
-    const proc3 = document.querySelector('#proc-svg-3');
-    if (proc3) {
-      const syrupFlow = proc3.querySelector('#proc3-flow-syrup');
-      const waterFlow = proc3.querySelector('#proc3-flow-water');
-      const mixFlow = proc3.querySelector('#proc3-flow-mix');
-      const co2Flow = proc3.querySelector('#proc3-co2-flow');
-      const satFill = proc3.querySelector('#proc3-sat-fill');
-      const bubbles = proc3.querySelectorAll('#proc3-bubbles circle');
+  function trace(tl, selector, start, duration) {
+    const path = document.querySelector(selector);
+    const length = path.getTotalLength();
+    gsap.set(path, { strokeDasharray: length + ' ' + length });
+    tl.fromTo(path, { strokeDashoffset: length }, { strokeDashoffset: 0, duration }, start);
+  }
 
-      gsap.to(syrupFlow, { strokeDashoffset: -160, duration: 2.8, repeat: -1, ease: 'none' });
-      gsap.to(waterFlow, { strokeDashoffset: -160, duration: 3.0, repeat: -1, ease: 'none' });
-      gsap.to(mixFlow, { strokeDashoffset: -160, duration: 2.2, repeat: -1, ease: 'none' });
-      gsap.to(co2Flow, { strokeDashoffset: -200, duration: 2.6, repeat: -1, ease: 'none' });
+  function extraction(tl) {
+    trace(tl, '#proc1-flow', 0, .55);
+    const rise = .55 * 224 / 348;
+    tl.to('#proc1-front', { opacity: 1, duration: .04 }, 0)
+      .to('#proc1-front', { attr: { cy: 42 }, duration: rise }, 0)
+      .to('#proc1-front', { attr: { cx: 316 }, duration: .55 - rise }, rise)
+      .to('#proc1-front', { opacity: 0, duration: .04 }, .53)
+      .fromTo('#proc1-jet', { attr: { y2: 50 }, opacity: 0 },
+        { attr: { y2: 118 }, opacity: 1, duration: .08 }, .55)
+      .to('#proc1-jet', { attr: { y2: 64 }, duration: .32 }, .63)
+      .to('#proc1-jet', { opacity: 0, duration: .04 }, .95)
+      .from('#proc1-tank-fill', { attr: { y: 68, height: 0 }, duration: .32 }, .63)
+      .from('#proc1-surface', { y: 54, duration: .32 }, .63);
+    gsap.utils.toArray('#proc1-drops circle').forEach((dot, i) => {
+      const t = .07 + i * .105;
+      tl.fromTo(dot, { attr: { cy: 266 } }, { attr: { cy: 46 }, duration: .36 }, t)
+        .to(dot, { opacity: .95, duration: .04 }, t)
+        .to(dot, { opacity: 0, duration: .04 }, t + .32);
+    });
+  }
 
-      // Сатуратор наполняется по скроллу
-      gsap.fromTo(satFill,
-        { attr: { y: 320, height: 0 } },
-        {
-          attr: { y: 30, height: 290 },
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.process__step[data-step="3"]',
-            start: 'top 80%',
-            end: 'bottom 40%',
-            scrub: 1
-          }
-        }
-      );
+  function filtration(tl) {
+    trace(tl, '#proc2-flow-in', 0, .29);
+    trace(tl, '#proc2-pleats', .31, .46);
+    trace(tl, '#proc2-core', .34, .34);
+    trace(tl, '#proc2-flow-out', .68, .29);
+    gsap.utils.toArray('#proc2-particles circle').forEach((dot, i) => {
+      const cx = dot.getAttribute('cx'), cy = dot.getAttribute('cy');
+      const t = .02 + i * .06;
+      tl.fromTo(dot, { attr: { cx: 0, cy: 140 }, opacity: 0 },
+        { attr: { cx: 144, cy: 140 }, opacity: 1, duration: .3 }, t)
+        .to(dot, { attr: { cx, cy }, duration: .12 + .03 * i }, t + .3);
+    });
+    tl.fromTo('#proc2-front', { attr: { cx: 260 }, opacity: 0 },
+      { opacity: 1, duration: .03 }, .66)
+      .to('#proc2-front', { attr: { cx: 400 }, duration: .29 }, .68)
+      .to('#proc2-front', { opacity: 0, duration: .035 }, .94);
+  }
 
-      // Пузыри поднимаются циклически
-      bubbles.forEach((b, i) => {
-        gsap.fromTo(b,
-          { attr: { cy: 310 }, opacity: 0 },
-          {
-            attr: { cy: 30 },
-            duration: 3.2 + (i % 3) * 0.4,
-            ease: 'sine.inOut',
-            repeat: -1,
-            delay: i * 0.42,
-            onUpdate: function() {
-              const cy = parseFloat(b.getAttribute('cy'));
-              // fade in/out на краях
-              if (cy > 290) b.setAttribute('opacity', String((310 - cy) / 20 * 0.85));
-              else if (cy < 50) b.setAttribute('opacity', String((cy - 30) / 20 * 0.85));
-              else b.setAttribute('opacity', '0.85');
-            }
-          }
-        );
+  function blending(tl) {
+    trace(tl, '#proc3-flow-syrup', 0, .22);
+    trace(tl, '#proc3-flow-water', 0, .22);
+    trace(tl, '#proc3-flow-mix', .22, .13);
+    trace(tl, '#proc3-co2-flow', .42, .20);
+    trace(tl, '#proc3-out', .81, .16);
+    tl.from('#proc3-sat-fill', { attr: { y: 320, height: 0 }, duration: .46 }, .35)
+      .from('#proc3-surface', { y: 290, duration: .46 }, .35)
+      .from('#proc3-valve', { rotation: -70, svgOrigin: '25 0', duration: .11 }, .36);
+    gsap.utils.toArray('#proc3-bubbles circle').forEach((dot, i) => {
+      const t = .62 + i * .035;
+      tl.from(dot, { attr: { cx: 90, cy: 230 }, opacity: 0, duration: .98 - t, ease: 'power1.in' }, t);
+    });
+  }
+
+  function bottling(tl) {
+    const line = '#proc4-bottles';
+    const bottle = line + ' [data-i="2"]';
+    // Шаг транспортёра 80 единиц. Сначала горлышко под краном, затем под прессом.
+    trace(tl, '#proc4-tap-flow', .09, .1);
+    tl.fromTo(line, { x: -126 }, { x: -80, duration: .19, ease: 'power1.inOut' }, 0)
+      .fromTo('#proc4-pour', { attr: { y2: 124 } },
+        { attr: { y2: 240 }, opacity: 1, duration: .08 }, .19)
+      .from(bottle + ' .proc4-fill', { attr: { y: -2, height: 0 }, duration: .29 }, .27)
+      .to('#proc4-pour', { attr: { y2: 208 }, duration: .29 }, .27)
+      .to('#proc4-pour', { attr: { y1: 208 }, opacity: 0, duration: .055 }, .56)
+      .to(line, { x: 0, duration: .19, ease: 'power1.inOut' }, .625)
+      .to('#proc4-press', { y: 10, duration: .075, ease: 'power1.inOut' }, .815)
+      .from(bottle + ' .proc4-cap', { y: -10, opacity: 0, duration: .075 }, .815)
+      .to('#proc4-press', { y: 0, duration: .075 }, .89);
+  }
+
+  function animateChapters() {
+    const scrub = (trigger, start = 'top 96%', end = 'top 64%') => ({
+      trigger, start: 'clamp(' + start + ')', end: 'clamp(' + end + ')', scrub: true
+    });
+    const lift = (selector, distance = 24) => {
+      gsap.utils.toArray(selector).forEach(el => {
+        gsap.from(el, { y: distance, opacity: .45, ease: 'power1.out', scrollTrigger: scrub(el) });
       });
-    }
-
-    // 04 Розлив — конвейер, бутылки едут, под краном наполняются + крышка
-    const proc4 = document.querySelector('#proc-svg-4');
-    if (proc4) {
-      const tapFlow = proc4.querySelector('#proc4-tap-flow');
-      const pour = proc4.querySelector('#proc4-pour');
-      const bottles = proc4.querySelectorAll('.proc4-bottle');
-      const fills = proc4.querySelectorAll('.proc4-fill');
-      const caps = proc4.querySelectorAll('.proc4-cap');
-
-      // Поток в трубке между танком и краном (всегда)
-      gsap.to(tapFlow, { strokeDashoffset: -60, duration: 1.6, repeat: -1, ease: 'none' });
-
-      // Бесконечный конвейер: каждая бутылка едет от -30 до 410 за cycleDuration
-      // Шаг = (410 - (-30)) / 4 = 110 px между бутылками
-      // Отрицательный delay сдвигает старт каждой → wrap'ы происходят асинхронно
-      const cycleDuration = 6;
-      const stepDelay = cycleDuration / bottles.length; // 1.5s между бутылками
-      const fillPos = 200;
-      const fillWindow = 40;
-      const capDelay = 8;
-
-      // Pour-индикатор: показывается когда любая бутылка в окне 170..210
-      const updatePour = () => {
-        let anyInWindow = false;
-        bottles.forEach(bot => {
-          const cur = gsap.getProperty(bot, 'x');
-          if (cur > 170 && cur < 210) anyInWindow = true;
-        });
-        gsap.to(pour, { opacity: anyInWindow ? 0.85 : 0, duration: 0.2, overwrite: true });
+    };
+    gsap.utils.toArray('.chapter-line').forEach(line => {
+      gsap.from(line, { scaleX: 0, ease: 'none', scrollTrigger: scrub(line.parentElement, 'top bottom', 'top 48%') });
+    });
+    lift('#process .section-head, #formats .section-head, #tasting .section-head, .press__eyebrow, #partners .section-head, #contact .section-head', 14);
+    lift('.formats__intro, .logistics__item, .tasting__head h2, .tasting__meta, .tasting__foot, .partners__intro > *, .contact__intro > *');
+    gsap.utils.toArray('.format-card').forEach((card, i) => {
+      gsap.from(card.querySelector('.format-card__vis'), {
+        yPercent: i ? 12 : 8, scale: .91, transformOrigin: '50% 100%', opacity: .5,
+        ease: 'power1.out', scrollTrigger: scrub(card, 'top 94%', i ? 'top 39%' : 'top 49%')
+      });
+    });
+    lift('.tasting__result-rank, .tasting__result-score, .tasting__result-context', 18);
+    gsap.from('.score-scale i', { scaleX: 0, ease: 'none', scrollTrigger: scrub('.score-scale', 'top 90%', 'top 56%') });
+    gsap.to('.marquee__track', {
+      x: () => -Math.min(document.querySelector('.marquee__item').offsetWidth, innerWidth * .86),
+      ease: 'none', scrollTrigger: { ...scrub('.marquee', 'top bottom', 'bottom top'), invalidateOnRefresh: true }
+    });
+    lift('.press__quote .cite, .press__quote blockquote, .press__quote-srcs-title', 20);
+    const order = document.querySelector('.order-steps');
+    gsap.utils.toArray('li', order).forEach((step, i) => {
+      const line = step.querySelector('.order-step__line');
+      const edge = start => () => {
+        const offset = step.offsetWidth < order.clientWidth ? i * 12 : 0;
+        return 'clamp(top ' + (start - offset) + '%)';
       };
-
-      bottles.forEach((bot, i) => {
-        const fill = fills[i];
-        const cap = caps[i];
-        gsap.fromTo(bot,
-          { x: -30 },
-          {
-            x: 410,
-            duration: cycleDuration,
-            ease: 'none',
-            repeat: -1,
-            delay: -i * stepDelay, // отрицательный delay → стартовые позиции сдвинуты
-            onRepeat: () => {
-              // Сброс на новый цикл
-              cap.setAttribute('opacity', '0');
-              fill.setAttribute('y', '-2');
-              fill.setAttribute('height', '0');
-            },
-            onUpdate: function() {
-              const cur = gsap.getProperty(bot, 'x');
-              if (cur < fillPos - fillWindow) {
-                fill.setAttribute('y', '-2');
-                fill.setAttribute('height', '0');
-              } else if (cur < fillPos) {
-                const amount = (cur - (fillPos - fillWindow)) / fillWindow;
-                const h = amount * 32;
-                fill.setAttribute('y', String(-2 - h));
-                fill.setAttribute('height', String(h));
-              } else {
-                fill.setAttribute('y', '-34');
-                fill.setAttribute('height', '32');
-              }
-              if (cur > fillPos + capDelay) {
-                cap.setAttribute('opacity', '0.92');
-              } else {
-                cap.setAttribute('opacity', '0');
-              }
-              updatePour();
-            }
-          }
-        );
+      gsap.from(line, { scaleX: 0, ease: 'none',
+        scrollTrigger: { trigger: step, start: edge(93), end: edge(81), scrub: true } });
+      gsap.from(step.querySelector('.order-step__num'), {
+        y: 10, opacity: .55, ease: 'none', scrollTrigger: scrub(step)
       });
-    }
+    });
+    gsap.from('.footer__finish', {
+      scaleX: 0, ease: 'none',
+      scrollTrigger: { trigger: '#footer', start: 'top bottom', end: 'bottom bottom', scrub: true }
+    });
   }
 
   function animateHistory(history) {
@@ -582,6 +479,7 @@
 
     const panel = petCard.querySelector('#pet-panel');
 
+    let swapTimer;
     const setVol = (key, { focus = false } = {}) => {
       const v = data[key];
       if (!v) return;
@@ -590,15 +488,22 @@
         p.classList.toggle('is-active', p.getAttribute('data-vol') === key);
       });
       // Кросс-фейд текстов
-      petCard.classList.add('is-swapping');
-      setTimeout(() => {
+      clearTimeout(swapTimer);
+      const applyVolume = () => {
         volEl.innerHTML = v.label + '<span>л</span>';
         tagEl.textContent = v.tagline;
         packEl.textContent = v.pack;
         if (palletEl) palletEl.textContent = v.pallet || '';
         chanEl.textContent = v.channel;
         petCard.classList.remove('is-swapping');
-      }, 230);
+      };
+      if (motionPreference.matches || !petCard.dataset.ready) {
+        applyVolume();
+        petCard.dataset.ready = 'true';
+      } else {
+        petCard.classList.add('is-swapping');
+        swapTimer = setTimeout(applyVolume, 230);
+      }
       // Активный таб + roving tabindex
       let activeId = null;
       tabs.forEach(t => {
@@ -632,6 +537,11 @@
     });
 
     setVol('2');
+    if (hasGSAP && 'ResizeObserver' in window) {
+      const size = new ResizeObserver(() => ScrollTrigger.refresh(true));
+      size.observe(petCard);
+      size.observe(document.querySelector('.contact__grid'));
+    }
   }
 
 

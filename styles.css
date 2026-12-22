@@ -266,8 +266,7 @@ p.long { color: var(--ink-2); }
 
 /* Reveal-on-scroll — animated by GSAP (app.js).
    Visible by default as fallback if JS/GSAP fail to load. */
-.reveal,
-.reveal-img { will-change: transform, opacity; }
+
 
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal-img { opacity: 1 !important; transform: none !important; }
@@ -1215,27 +1214,100 @@ p.long { color: var(--ink-2); }
 .process__steps {
   display: flex;
   flex-direction: column;
-  gap: clamp(140px, 20vh, 240px);
+  gap: clamp(80px, 14svh, 172px);
+  min-width: 0;
 }
-.process__step {
-  display: flex;
-  flex-direction: column;
+.process__step { position: relative; }
+.process__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
-  min-height: 75vh;
-  justify-content: center;
-  position: relative;
 }
-@keyframes process-flow {
-  to { background-position: 0 14px; }
+.process--moving .process__stage {
+  position: sticky;
+  top: clamp(86px, 12svh, 138px);
 }
+.process--moving .process__step::after {
+  content: "";
+  display: block;
+  height: var(--travel, 53svh);
+}
+.process__step[data-step="3"] { --travel: 66svh; }
+.process__step[data-step="4"] { --travel: 77svh; }
 .process__step .photo {
   aspect-ratio: 4 / 3;
   width: 100%;
+  border: 1px solid #48352b;
+  justify-self: center;
 }
 .process__step .photo.tall { aspect-ratio: 4 / 5; max-width: 78%; }
 .process__step .photo.wide { aspect-ratio: 16 / 10; }
+.process--moving .photo { max-width: 94svh; }
+.process--moving .photo.tall { max-width: min(78%, 55svh); }
+.process--moving .photo.wide { max-width: 112svh; }
+.process__meter {
+  display: none;
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, #aa0d2d, #ff2344 86%, #ffe1ae);
+  transform-origin: left;
+}
+.process--moving .process__meter { display: block; }
 .process__step:nth-child(2) { padding-left: clamp(0px, 6vw, 80px); }
 .process__step:nth-child(4) { padding-left: clamp(0px, 10vw, 140px); }
+.process__progress-item { position: relative; transition-duration: 180ms; }
+.process__progress-item::after {
+  content: "";
+  position: absolute;
+  top: 45%;
+  left: 22px;
+  width: 16px;
+  height: 1px;
+  background: var(--bordeaux);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 180ms var(--ease);
+}
+.process__progress-item.is-active::after { transform: scaleX(1); }
+@media (min-width: 901px) {
+  .process__sticky { top: clamp(92px, 12svh, 150px); gap: clamp(12px, 2.4svh, 28px); }
+  .process__sticky p { margin: 0; }
+}
+@media (min-width: 901px) and (max-height: 760px) {
+  .process__sticky { gap: 12px; }
+  .process__sticky h2 { font-size: min(5.4vw, 8svh); }
+  .process__progress { gap: 8px; padding-top: 12px; }
+}
+@media (max-height: 635px) {
+  .process__sticky { position: relative; top: 0; }
+}
+.proc-svg .px-stroke-faint { stroke: #cbb19880; }
+.proc-svg .fluid, #proc2-flow-out, #proc2-flow-in,
+#proc3-flow-syrup, #proc3-flow-water, #proc3-flow-mix,
+#proc3-co2-flow, #proc3-out, #proc4-tap-flow {
+  fill: none;
+  stroke: #ff3953;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.proc-svg .flow-tip { fill: #fff3da; stroke: #ff4059; stroke-width: 2; }
+#proc1-drops circle, #proc2-particles circle { fill: #ffe0a6; }
+#proc2-pleats { stroke: #ffae86; stroke-width: 1.8; }
+#proc2-flow-in { stroke: #e6c4a4; }
+#proc3-flow-water, #proc3-co2-flow { stroke: #ffecd4; stroke-width: 5; }
+#proc3-flow-syrup, #proc3-flow-mix, #proc3-out { stroke-width: 6; }
+#proc3-bubbles circle { stroke: #fff2d8; stroke-width: 2.4; fill: #ffdab35e; }
+#proc4-pour { stroke: #ff4962; }
+.proc-svg .px-label {
+  fill: #dfd3c0;
+  letter-spacing: .06em;
+  paint-order: stroke;
+  stroke: #21130fea;
+  stroke-width: 2;
+}
+.proc-svg .px-label-accent { fill: #ff8191; }
+#proc-svg-3 .px-label { font-size: 14px; }
 
 .process__caption {
   display: grid;
@@ -1273,59 +1345,78 @@ p.long { color: var(--ink-2); }
   .process__sticky { position: relative; top: 0; }
   .process__step:nth-child(2),
   .process__step:nth-child(4) { padding-left: 0; }
-  /* На мобильном photo-caption ("этап 01 · устье") дублирует .step-no и
-     наезжает на SVG-лейбл "0 м · поверхность" — скрываем */
-  .process__step .photo .ph-caption-tl { display: none; }
   /* Caption в одну колонку (step-no сверху, h3+p ниже) — иначе h3 жмётся в узкий 1fr */
   .process__caption { grid-template-columns: 1fr; gap: 12px; }
-  /* Чтобы текст не наезжал на photo при коротких viewport'ах */
-  .process__step { min-height: auto; padding: 32px 0; }
-  /* Анимированные соединительные линии между этапами 01→02→03→04 —
-     только на мобильном, на десктопе есть aside с прогрессом */
-  .process__step:not(:last-child)::after {
+  .process__steps { gap: 80px; }
+  .process__stage { gap: 18px; }
+  .process__step:not(:last-child)::before {
     content: "";
     position: absolute;
+    bottom: -64px;
     left: 50%;
-    bottom: calc(-1 * clamp(140px, 20vh, 240px));
+    height: 48px;
     width: 1px;
-    height: clamp(140px, 20vh, 240px);
-    transform: translateX(-50%);
-    background-image: linear-gradient(180deg, var(--bordeaux) 50%, transparent 50%);
-    background-size: 1px 14px;
-    background-repeat: repeat-y;
-    opacity: .65;
-    animation: process-flow 1.6s linear infinite;
-    pointer-events: none;
+    background: linear-gradient(transparent, #f51a3f 80%, #ffccac);
   }
-  .process__step::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: -5px;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--bordeaux);
-    transform: translateX(-50%);
-    box-shadow: 0 0 0 4px rgba(186,12,47,.15);
-    pointer-events: none;
-  }
-  .process__step:first-child::before { display: none; }
+  .process__step .photo.tall { max-width: min(100%, 55svh); }
+  .process--moving .process__step .photo.tall { max-width: min(100%, 49svh); }
+  .process__progress { display: none; }
+
   /* SVG-лейблы — у каждого этапа свой viewBox, разный коэффициент масштаба.
      Подбираем font-size так, чтобы экранный размер ≈ 9-11 CSS px. */
   .proc-svg .px-label { fill: rgba(244,240,232,.85); }
-  .proc-svg .px-label-accent { fill: var(--bordeaux); }
+  .proc-svg .px-label-accent { fill: #ff8191; }
 
   /* step 1 (400×300, фото 4/3 100%): scale ≈ 0.84 */
   #proc-svg-1 .px-label { font-size: 11px; }
   /* step 2 (400×500, фото 4/5 78%): scale ≈ 0.65 */
-  #proc-svg-2 .px-label { font-size: 14px; }
-  /* step 3 (800×500, фото 4/3 slice): scale ≈ 0.50 — нужен ×2 от обычного */
-  #proc-svg-3 .px-label { font-size: 22px; }
+  #proc-svg-2 .px-label { font-size: 12px; }
+  /* У схемы купажа ширина viewBox вдвое больше. */
+  #proc-svg-3 .px-label { font-size: 19px; letter-spacing: .01em; }
   /* step 4 (400×300, фото 4/3 100%): scale ≈ 0.84 */
   #proc-svg-4 .px-label { font-size: 11px; }
 }
 
+/* Одна шкала связывает переходы, интерактивные элементы остаются на месте. */
+.press, .footer, .footer__legal, .order-steps li { position: relative; }
+.chapter-line, .order-step__line, .footer__finish {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  top: 0;
+  left: var(--gut);
+  right: var(--gut);
+  height: 1px;
+  transform-origin: left;
+  background: linear-gradient(90deg, #f62045, #c41036 42%, #b47a5044 89%, transparent);
+}
+#formats .chapter-line, #press .chapter-line, #contact .chapter-line {
+  transform-origin: right;
+  background: linear-gradient(270deg, #f62045, #c41036 42%, #b47a5044 89%, transparent);
+}
+.order-step__line, .footer__finish {
+  inset: -1px 0 auto;
+  height: 2px;
+  background: #e8143a;
+}
+.score-scale {
+  display: block;
+  flex-basis: 100%;
+  height: 5px;
+  margin-block: 6px;
+  background: #ffebcd24;
+  mask-image: repeating-linear-gradient(90deg, black 0 calc(20% - 2px), transparent calc(20% - 2px) 20%);
+}
+.score-scale i {
+  display: block;
+  height: 100%;
+  width: 81.8%;
+  background: linear-gradient(90deg, #ba0c2f, #fa2a4b 85%, #ffc28b);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: reduce) {
+  .process__progress-item, .process__progress-item::after { transition: none; }
+}
 /* =========================================================================
    5. BLIND TASTING
    ========================================================================= */
@@ -1566,7 +1657,7 @@ p.long { color: var(--ink-2); }
 .marquee__track {
   display: flex;
   gap: clamp(56px, 7vw, 110px);
-  animation: marquee 38s linear infinite;
+  transform: translateX(0);
   width: max-content;
   align-items: center;
 }
@@ -1590,11 +1681,6 @@ p.long { color: var(--ink-2); }
   background: var(--bordeaux);
   border-radius: 50%;
 }
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-
 .press__quotes {
   margin-top: clamp(64px, 8vw, 110px);
   display: grid;
@@ -2469,7 +2555,10 @@ p.long { color: var(--ink-2); }
   .heritage__progress { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero__scrollcue .bar, .process-flow { animation: none; }
+  .hero__scrollcue .bar { animation: none; }
+  .format-card__vis--pet .pet-photo,
+  .format-card--pet #pet-tagline,
+  .format-card--pet .format-card__spec { transition: none; }
 }
 
 
