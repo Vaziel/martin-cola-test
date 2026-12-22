@@ -38,7 +38,7 @@
 <!-- Шрифты локальные: Google Fonts отдавал бы IP посетителя за границу (ст. 12 152-ФЗ). Снято 21.08.2026. -->
 <link rel="stylesheet" href="fonts.css">
 
-<link rel="stylesheet" href="styles.css?v=20260822-award-link">
+<link rel="stylesheet" href="styles.css?v=20261222-scroll">
 <script>
   self.ModelViewerElement = self.ModelViewerElement || {};
   self.ModelViewerElement.dracoDecoderLocation = 'vendor/draco/';
@@ -156,6 +156,7 @@
     </div>
   </div>
 
+  <div class="hero__seam" aria-hidden="true"></div>
   <div class="hero__scrollcue" aria-hidden="true">
     <span>Прокрутить</span>
     <span class="bar"></span>
@@ -165,7 +166,7 @@
 <!-- ========================================================== -->
 <!-- 2. HERITAGE                                                  -->
 <!-- ========================================================== -->
-<section class="section heritage" id="heritage" data-theme="dark" data-screen-label="02 Heritage" aria-labelledby="heritage-heading">
+<section class="section heritage heritage--flat" id="heritage" data-theme="dark" data-screen-label="02 Heritage" aria-labelledby="heritage-heading">
   <h2 id="heritage-heading" class="sr-only">Наследие бренда — 25 лет производства, Гран-при Продэкспо 2025</h2>
   <div class="heritage__pin">
 
@@ -178,6 +179,7 @@
       </div>
     </div>
 
+    <div class="heritage__ruler" aria-hidden="true"><i></i></div>
     <div class="heritage__steps">
 
       <article class="hstep hstep--0" data-i="0">
@@ -224,6 +226,7 @@
 <!-- 3. WELL — Источник                                           -->
 <!-- ========================================================== -->
 <section class="section well" id="well" data-theme="dark" data-screen-label="03 Well">
+  <span class="well__guide" aria-hidden="true"></span>
   <div class="shell">
 
     <div class="section-head reveal">
@@ -234,8 +237,8 @@
     <div class="well__grid">
 
       <div class="well__diagram-wrap">
-      <div class="well__diagram reveal-img">
-        <svg class="well-diagram-svg" id="wellDiagram" viewBox="0 -170 400 690" preserveAspectRatio="xMidYMid meet">
+      <div class="well__diagram">
+        <svg class="well-diagram-svg" id="wellDiagram" role="img" aria-label="Путь воды с глубины 240 метров до поверхности и розлив колы в бутылку" viewBox="0 -170 400 690" preserveAspectRatio="xMidYMid meet">
           <defs>
             <pattern id="soil" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(20)">
               <line x1="0" y1="0" x2="0" y2="6" stroke="#7a6147" stroke-width=".5" opacity=".55"></line>
@@ -250,8 +253,17 @@
               <path d="M0 3 Q3.5 0 7 3 T14 3" stroke="#BA0C2F" stroke-width=".5" fill="none" opacity=".7"></path>
             </pattern>
             <clipPath id="wellRise">
-              <rect id="wellRiseRect" x="166" y="22" width="74" height="0"></rect>
+              <rect id="wellRiseRect" x="166" y="-160" width="74" height="181"></rect>
             </clipPath>
+            <linearGradient id="wellShade">
+              <stop stop-color="#140e09" stop-opacity=".54"/>
+              <stop offset=".43" stop-color="#140e09" stop-opacity=".05"/>
+              <stop offset="1" stop-color="#140e09" stop-opacity=".82"/>
+            </linearGradient>
+            <linearGradient id="wellStream" gradientUnits="userSpaceOnUse" x1="202" y1="21" x2="203" y2="356">
+              <stop stop-color="#ffedcc"/><stop offset=".13" stop-color="#ff5360"/>
+              <stop offset="1" stop-color="#d60831"/>
+            </linearGradient>
           </defs>
 
           <line x1="40" y1="60" x2="380" y2="60" stroke="rgba(244,240,232,.45)" stroke-width="1"></line>
@@ -260,6 +272,7 @@
           <image href="images/geo-layers.svg" x="40" y="60" width="340" height="420" preserveAspectRatio="none" opacity="0.55"></image>
           <rect x="40" y="60" width="340" height="40" fill="#4a3525"></rect>
           <rect x="40" y="60" width="340" height="40" fill="url(#soil)" opacity="0.7"></rect>
+          <rect x="40" y="60" width="340" height="420" fill="url(#wellShade)"/>
           <text class="layer-label" x="380" y="84" text-anchor="end">Почва · 0–30 м</text>
           <text class="layer-label" x="380" y="124" text-anchor="end">Песок · 30–110 м</text>
           <text class="layer-label" x="380" y="204" text-anchor="end">Известняк · 110–220 м</text>
@@ -267,11 +280,15 @@
           <text class="accent-text layer-label" x="380" y="344" text-anchor="end">Водоносный горизонт</text>
           <text class="layer-label" x="380" y="404" text-anchor="end">Коренные породы</text>
 
-          <line class="pipe" x1="200" y1="60" x2="200" y2="350"></line>
-          <line class="pipe" x1="204" y1="60" x2="204" y2="350"></line>
+          <path d="M202 356V21" stroke="#23130e" stroke-width="10"/>
+          <path d="M202 356V21" stroke="#ecdccd" opacity=".34" stroke-width="7" stroke-dasharray="1 4"/>
+          <path id="wellFlow" d="M202 356V21" stroke="url(#wellStream)" stroke-width="5" stroke-dasharray="335"/>
+          <line class="pipe" x1="198" y1="60" x2="198" y2="350"></line>
+          <line class="pipe" x1="206" y1="60" x2="206" y2="350"></line>
           <rect x="195" y="56" width="14" height="6" fill="rgba(244,240,232,.6)"></rect>
 
-          <line class="draw-line" x1="40" y1="356" x2="360" y2="356" stroke="#BA0C2F" stroke-width="1.2"></line>
+          <line class="draw-line" x1="40" y1="356" x2="360" y2="356" stroke="#ff5268" stroke-width="1.5"></line>
+          <circle id="wellPulse" cx="202" cy="356" r="13" fill="none" stroke="#ffaca4" opacity=".7"/>
           <circle class="accent" cx="202" cy="356" r="3.5"></circle>
           <text class="accent-text" x="50" y="376" font-family="Onest, sans-serif" font-size="22" font-weight="600">240 м</text>
           <text class="depth-tick" x="50" y="392" fill="#BA0C2F">Глубина забора</text>
@@ -291,14 +308,31 @@
 
           <!-- Путь воды: бутылка (recraft vector) -->
           <g id="wellBottle">
+            <image href="images/well-bottle.svg" x="174" y="-160" width="57" height="181" opacity=".32"/>
+            <g clip-path="url(#wellRise)">
+              <path fill="#7d1121" d="M194 -152H211L215 -110Q231 -97 228 -63L224 -21Q231 15 217 16H187Q174 15 181 -21L177 -63Q174 -97 190 -110Z"/>
+            </g>
             <image href="images/well-bottle.svg" x="174" y="-160" width="57" height="181" clip-path="url(#wellRise)"></image>
-            <g id="wellLabel" opacity="0">
+            <g clip-path="url(#wellRise)" fill="#ffd4aa">
+              <g id="wellBubbles">
+                <circle cx="193" cy="-23" r="2"/><circle cx="209" cy="-11" r="1.6"/>
+                <circle cx="203" cy="-35" r="1.4"/><circle cx="212" cy="-31" r="2.3"/>
+                <circle cx="197" cy="-5" r="1.3"/>
+              </g>
+            </g>
+            <g id="wellLabel">
               <text x="203" y="-48" text-anchor="middle" font-family="Onest, sans-serif" font-size="10" font-weight="700" fill="#F4F0E8" letter-spacing="1.5">КОЛА</text>
             </g>
           </g>
 
-          <!-- Капля (recraft vector) -->
-          <image id="wellDrop" href="images/well-drop.svg" x="-8" y="-12" width="16" height="24" transform="translate(202 356)" opacity="0"></image>
+          <g transform="translate(202 356)">
+            <g id="wellDrop" opacity="0">
+              <path d="M-6 4Q0 15 0 40Q0 15 6 4Z" fill="#ffb69d"/>
+              <circle r="16" fill="#ff5348" opacity=".32"/>
+              <circle r="8" fill="#ed1838" stroke="#ffebcb" stroke-width="1.6"/>
+              <circle cx="-2" cy="-2" r="2.4" fill="#fff4df"/>
+            </g>
+          </g>
         </svg>
       </div>
       </div><!-- /.well__diagram-wrap -->
@@ -309,7 +343,7 @@
         </h2>
 
         <div class="well__numwrap reveal">
-          <div class="well__num tabular" id="counter240" data-target="240">0<sup>м</sup></div>
+          <div class="well__num tabular" id="counter240">240<sup>м</sup></div>
           <div class="well__numlabel">
             <strong>Глубина скважины</strong>
             Артезианский горизонт, защищённый слоем известняка и&nbsp;глины.
@@ -1222,7 +1256,7 @@
 
 <script src="vendor/gsap-3.13.0.min.js"></script>
 <script src="vendor/ScrollTrigger-3.13.0.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261222-scroll"></script>
 
 <!-- Structured data: Organization + LocalBusiness + Products -->
 <script type="application/ld+json">

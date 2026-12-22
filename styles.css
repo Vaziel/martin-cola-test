@@ -282,6 +282,7 @@ p.long { color: var(--ink-2); }
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 50;
+  background: linear-gradient(#17120efa, #17120ebd 65%, transparent);
   padding: 22px var(--gut);
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -506,6 +507,8 @@ p.long { color: var(--ink-2); }
 }
 
 .hero__copy {
+  /* Пустое поле сетки перекрывает область вращения model-viewer. */
+  pointer-events: none;
   position: relative;
   z-index: 4;
   width: 100%;
@@ -515,6 +518,7 @@ p.long { color: var(--ink-2); }
   align-items: end;
   gap: var(--gut);
 }
+.hero__copy .left, .hero__meta .row span { pointer-events: auto; }
 .hero__copy .left {
   max-width: 720px;
 }
@@ -643,6 +647,18 @@ p.long { color: var(--ink-2); }
 .hero__meta .row { display: flex; justify-content: flex-end; gap: 18px; }
 .hero__meta .row span:first-child { opacity: .5; }
 
+.hero__seam {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  left: var(--gut);
+  right: var(--gut);
+  height: 2px;
+  background: linear-gradient(90deg, #ba0c2f00, #ef143a 42%, #ffc99a 56%, #ef143a 70%, #ba0c2f00);
+  transform: scaleX(0);
+  transform-origin: 56% center;
+  box-shadow: 0 0 20px #ba0c2f80;
+}
 .hero__scrollcue {
   position: absolute;
   left: var(--gut);
@@ -769,9 +785,9 @@ p.long { color: var(--ink-2); }
   padding: 0;
 }
 .heritage__pin {
-  height: 100vh;
-  min-height: 600px;
-  position: relative;
+  height: 100svh;
+  position: sticky;
+  top: 0;
   overflow: hidden;
 }
 
@@ -802,7 +818,8 @@ p.long { color: var(--ink-2); }
 }
 .hp-fill {
   position: absolute; left: 0; top: 0;
-  height: 100%; width: 25%;
+  height: 100%; width: 100%;
+  transform-origin: left;
   background: var(--bordeaux);
 }
 
@@ -817,11 +834,59 @@ p.long { color: var(--ink-2); }
   padding: 0 var(--gut);
   will-change: opacity;
 }
-.hstep--0 { background: radial-gradient(ellipse 70% 60% at 22% 32%, rgba(244,240,232,.06), transparent 62%), #161210; }
-.hstep--1 { background: radial-gradient(ellipse 80% 70% at 72% 48%, rgba(186,12,47,.12), transparent 66%), #181210; }
-.hstep--2 { background: radial-gradient(ellipse 72% 70% at 32% 64%, rgba(186,12,47,.20), transparent 62%), #1A1410; }
-.hstep--3 { background: radial-gradient(ellipse 95% 85% at 60% 46%, rgba(186,12,47,.36), transparent 72%), #1C0E0C; }
-
+.heritage:not(.heritage--flat) {
+  height: 340svh;
+  background: #17120e;
+}
+.heritage__steps {
+  background: radial-gradient(ellipse 64% 70% at 26% 60%, rgba(186,12,47,.21), transparent 76%);
+}
+.heritage__ruler {
+  position: absolute;
+  bottom: 9%;
+  left: var(--gut);
+  right: var(--gut);
+  height: 13px;
+  z-index: 2;
+  background:
+    repeating-linear-gradient(90deg, #cca39699 0 1px, transparent 1px calc(100% / 3)) bottom / 100% 100%,
+    repeating-linear-gradient(90deg, #cca39655 0 1px, transparent 1px calc(100% / 90)) bottom / 100% 5px,
+    linear-gradient(#cca39655,#cca39655) bottom / 100% 1px;
+  background-repeat: no-repeat;
+  border-right: 1px solid #cca39699;
+}
+.heritage__ruler i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--bordeaux-bright);
+  transform-origin: left;
+}
+.heritage__ruler i::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  width: 2px;
+  background: #ff465f;
+  box-shadow: 0 0 12px #ee153a;
+}
+.heritage:not(.heritage--flat) .hstep__num { clip-path: inset(-6% -4%); }
+.heritage:not(.heritage--flat) .hstep { padding-top: 54px; opacity: 0; }
+.heritage:not(.heritage--flat) .hstep.is-current { opacity: 1; }
+.heritage .hstep__label { color: #ff5669; }
+@media (max-width: 900px) and (max-height: 759px) {
+  .heritage:not(.heritage--flat) .hstep { padding-top: 62px; }
+}
+.heritage--flat .heritage__pin { position: relative; }
+.heritage--flat .heritage__ruler { display: none; }
+.heritage--flat .hstep { padding-block: 8vh; }
+.heritage--flat .hstep:first-child { padding-top: 160px; }
+@media (max-width: 900px) {
+  .heritage:not(.heritage--flat) { height: 280svh; }
+  .heritage__ruler { bottom: 6%; }
+}
 .hstep__num {
   font-family: var(--serif);
   font-weight: 560;
@@ -866,7 +931,7 @@ p.long { color: var(--ink-2); }
 .heritage--flat .heritage__pin { height: auto; }
 .heritage--flat .heritage__progress { display: none; }
 .heritage--flat .heritage__steps { position: static; }
-.heritage--flat .hstep { position: static; opacity: 1 !important; min-height: 80vh; }
+.heritage--flat .hstep { position: static; opacity: 1 !important; min-height: 60svh; }
 
 @media (max-width: 900px) {
   .hstep {
@@ -1075,7 +1140,7 @@ p.long { color: var(--ink-2); }
      Когда wrap кончается → диаграмма отпускается и текст начинает скроллиться нормально. */
   .well__diagram-wrap {
     display: block;
-    height: 220svh;
+    height: min(198svh, 1620px);
     margin-bottom: 48px;
   }
   .well__diagram {
@@ -1086,7 +1151,7 @@ p.long { color: var(--ink-2); }
     z-index: 2;
     background: var(--paper-warm);
   }
-  .well__diagram svg { max-width: 100%; height: auto; }
+  .well__diagram svg { max-width: 100%; height: 100%; }
   /* На десктопе .well__copy имеет padding-bottom clamp(260, 48vh, 600) —
      это компенсация под sticky-диаграмму. На мобильном sticky выполняется
      отдельным .well__diagram-wrap, поэтому нижний отступ не нужен. */
@@ -2364,12 +2429,49 @@ p.long { color: var(--ink-2); }
 .well-diagram-svg .accent { fill: var(--bordeaux); }
 .well-diagram-svg .accent-text { fill: var(--bordeaux); font-weight: 500; }
 .well-diagram-svg .pipe { stroke: var(--ink); stroke-width: 1; fill: none; }
-.well-diagram-svg .draw-line {
-  stroke-dasharray: 600;
-  stroke-dashoffset: 600;
-  transition: stroke-dashoffset 1.6s var(--ease);
+.well-diagram-svg .draw-line { stroke-dasharray: 320; }
+.well-diagram-svg .pipe { opacity: .64; }
+.well-diagram-svg .layer-label, .well-diagram-svg .depth-tick {
+  fill: #fcf3de;
+  letter-spacing: .55px;
+  font-size: 10px;
+  paint-order: stroke;
+  stroke: #221510;
+  stroke-width: 2px;
 }
-.well-diagram-svg.is-in .draw-line { stroke-dashoffset: 0; }
+.well-diagram-svg .accent-text { fill: #ff9d98; }
+.well__guide {
+  position: absolute;
+  top: 0;
+  left: var(--gut);
+  width: 1px;
+  height: clamp(56px, 8vw, 144px);
+  background: linear-gradient(transparent, var(--bordeaux));
+}
+.well__guide::after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  background: var(--bordeaux);
+  border-radius: 50%;
+}
+.well:not(.well--animated) .well__diagram-wrap { height: auto; }
+.well:not(.well--animated) .well__copy { padding-bottom: 0; }
+.well:not(.well--animated) .well__diagram { position: relative; top: auto; height: clamp(420px, 75svh, 720px); }
+@media (max-width: 900px) {
+  .well__diagram { padding: 8px; }
+}
+@media (max-width: 480px) {
+  .hp-bar { width: 14vw; }
+  .heritage__progress { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__scrollcue .bar, .process-flow { animation: none; }
+}
+
 
 /* =========================================================================
    MISC
@@ -2377,6 +2479,5 @@ p.long { color: var(--ink-2); }
 
 ::selection { background: var(--bordeaux); color: var(--paper); }
 
-/* Smooth scrolling fallback (Lenis loaded via JS does its own) */
-html { scroll-behavior: smooth; }
+#heritage, #top { scroll-margin-top: 0; }
 section[id], footer[id] { scroll-margin-top: 90px; }
